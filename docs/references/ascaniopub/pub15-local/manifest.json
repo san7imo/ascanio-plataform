@@ -1,0 +1,44 @@
+[
+  {
+    "file": "contacto-390.jpg",
+    "bytes": 26039,
+    "sha256": "01d187b3f4568bbbb8b084f24bcff81683b3d4ec61acbf1f7dad183d7c2c2da9",
+    "scope": "viewport"
+  },
+  {
+    "file": "home-1440.jpg",
+    "bytes": 75415,
+    "sha256": "b06a86ad91239f1073e3d838db7bcf4f0a4eea3afd76e0ae1a1f81427ad22336",
+    "scope": "viewport"
+  },
+  {
+    "file": "privacy-policy-390.jpg",
+    "bytes": 48100,
+    "sha256": "a4125a9f292564a309af62932294f4d24779e4c1b4a5b23754847abdb1ba3acc",
+    "scope": "viewport"
+  },
+  {
+    "file": "product-distribucion-vevo-390.jpg",
+    "bytes": 41432,
+    "sha256": "daa81673a3d533a4497ef4d3249e8f63a8540104b761c4f75cd64ff0ddf6624c",
+    "scope": "viewport"
+  },
+  {
+    "file": "publishing-1440.jpg",
+    "bytes": 77441,
+    "sha256": "1aff9619b1ed6e3c1d00a4f6cb6c18c7b8ae3584932b64d65e7d8f836f1ec194",
+    "scope": "viewport"
+  },
+  {
+    "file": "shop-1440.jpg",
+    "bytes": 86803,
+    "sha256": "ac6e8c4f3b834066b33bf6c36a3d0adb6be9d54abf429eda7cc06e69e72ab103",
+    "scope": "viewport"
+  },
+  {
+    "file": "tus-primeros-pasos-390.jpg",
+    "bytes": 34840,
+    "sha256": "8bd661435664261bb4edf5543c87029d646aa5a45a73406a61978fc956c4df9e",
+    "scope": "viewport"
+  }
+]

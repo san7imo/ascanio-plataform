@@ -1,6 +1,6 @@
 # PUB1 — Paquete de implementación del sitio público
 
-Estado: en implementación. PUB1.1–PUB1.3 integrados mediante PRs #14/#15; PUB1.4 preparado para revisión local; PUB1.5 pendiente. Actualización: 21 de noviembre de 2026, America/Bogota. Las capturas fechadas 22 de noviembre UTC conservan su zona original.
+Estado: en implementación. PUB1.1–PUB1.3 integrados mediante PRs #14/#15; PUB1.4 y revisión PUB1.5 preparados localmente para el PR #16, pendientes de integración. Actualización: 29 de noviembre de 2026, America/Bogota. Las capturas fechadas 22 de noviembre UTC conservan su zona original.
 
 Este documento concreta PUB1 del [plan](../implementation-plan.md), conforme al [ADR 0002](../adr/0002-public-institutional-site.md) y a las [50 capturas de referencia](../references/ascaniopub/README.md). El titular eligió reproducir las páginas de productos y conservar la compra actual. Este documento separa el paquete completo de su primera entrega de código; no autoriza publicación.
 
@@ -295,3 +295,20 @@ la raíz del dominio: conservar href al mismo dominio todavía no demuestra que
 WordPress, callbacks, carrito o compras funcionarán después del corte. PUB3,
 O0/O1 y la publicación siguen pendientes. No hay migraciones ni cambios de Kroma,
 DNS, WordPress, compras o DOCUMENT_UPLOADS_ENABLED=false.
+
+## Cuarta entrega: PUB1.5 — revisión conjunta
+
+La [matriz y procedimiento](pub1-review.md) registran 32 casos de las dieciséis
+páginas a 1440/390 px, teclado del menú/acordeones/galería, orden comercial y
+recorrido público/login/público. Incluye siete muestras de viewport y mediciones
+reproducibles con un script local sin dependencias nuevas. No representa revisión
+jurídica, equivalencia de píxeles o publicación.
+
+Se corrige Escape con el menú cerrado, la carga completa al volver desde login,
+el nombre accesible del logo y el área táctil del pie. Una prueba alternada de
+G1/público encontró props de cuenta retenidas en el response factory de Inertia;
+la respuesta pública limpia ese estado compartido. La regresión comprueba las
+dieciséis rutas, v1/v2, aislamiento del workspace y revocación, con documentos
+sintéticos. Se actualizan seis dependencias PHP compatibles por avisos recientes,
+sin cambiar Laravel ni la base PHP. La entrega sigue pendiente de integración
+y de aceptación editorial/operativa; no se declara todo PUB1 ni PUB2/PUB3 cerrado.

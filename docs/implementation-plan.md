@@ -305,14 +305,14 @@ Coedición/sincronización entre workspaces no es una decisión pendiente para p
 
 ## 12. Orden de ejecución y siguiente entrega
 
-**PUB1 está en ejecución**, acotado por su [paquete de trabajo](implementation/pub1-public-site.md). Main cf8944e contiene G1, el plan público y PUB1.1–PUB1.3 integrados; CI PHP 8.3/8.4 del PR #15 aprobado antes del merge. PUB1.4 está preparado para revisión en feat/public-commerce-contact-legal, sin integrar ni publicar. Las dieciséis páginas tienen presentación local; el siguiente paso es PUB1.5, revisión conjunta de páginas, enlaces, privacidad y acceso. PUB0 conserva su referencia original.
+**PUB1 está en ejecución**, acotado por su [paquete de trabajo](implementation/pub1-public-site.md). Main cf8944e contiene G1, el plan público y PUB1.1–PUB1.3 integrados; CI PHP 8.3/8.4 del PR #15 aprobado antes del merge. PUB1.4 y su [revisión conjunta PUB1.5](implementation/pub1-review.md) están preparados localmente para el PR #16, sin integrar ni publicar. El trabajo de revisión en fix/public-site-review comprueba las dieciséis páginas, teclado, enlaces y aislamiento al alternar el portal compartido. El siguiente paso es integrar con checks vigentes y concretar las rutas/contacto/terceros de PUB2. PUB0 conserva su referencia original.
 
 ### 12.1. Secuencia de trabajo
 
 | Orden | Trabajo | Resultado que habilita el siguiente paso |
 |---|---|---|
 | 1 | Completado: integrar G1 y el plan público, PRs #12 y #13 | Main f732ecb conserva el acceso privado, ADR 0002, PUB0–PUB3 y la compra existente; conflicto documental resuelto y CI de la combinación aprobado |
-| 2 | Implementar PUB1 por entregas enfocadas desde main; actual feat/public-commerce-contact-legal | Portada, servicios y guía integrados; contacto/listado/productos/legales preparados en PUB1.4. Sigue PUB1.5 sobre las dieciséis páginas; compra/envío permanecen en el sistema actual y la revisión editorial/operativa queda pendiente |
+| 2 | Implementar PUB1 por entregas enfocadas desde main; actual feat/public-commerce-contact-legal | Portada, servicios y guía integrados; contacto/listado/productos/legales preparados en PUB1.4. PUB1.5 prepara la revisión conjunta de las dieciséis páginas y corrige foco y props retenidas al alternar respuestas privadas/públicas; pendiente integración de PR #16. Compra/envío siguen en el sistema actual y la revisión editorial/operativa queda pendiente |
 | 3 | Implementar las partes definidas de PUB2 | Navegación, acceso, consentimiento y enlaces comprobados; conectar contacto/búsqueda solo con destino real autorizado. Conservar la compra existente; las dependencias no resueltas quedan registradas por recorrido |
 | 4 | Ejecutar la validación local de PUB3 | Comparación desktop/móvil, accesibilidad, SEO, rutas y privacidad aprobadas; lista explícita de pendientes operativos para publicar |
 | 5 | Retomar C1, sin esperar el despliegue | Work/composición y créditos locales, incluyendo obras sin recording; grants tipados y políticas ampliados sobre el recurso real |

@@ -29,6 +29,12 @@ function handleViewportChange() {
     closeMenu();
 }
 
+function handleEscape() {
+    if (menuOpen.value) {
+        closeMenu(true);
+    }
+}
+
 onMounted(() => {
     viewport = window.matchMedia(desktopQuery);
     viewport.addEventListener('change', handleViewportChange);
@@ -40,7 +46,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="public-site" @keydown.esc="closeMenu(true)">
+    <div class="public-site" @keydown.esc="handleEscape">
         <a class="public-skip-link" href="#public-content"
             >Saltar al contenido</a
         >

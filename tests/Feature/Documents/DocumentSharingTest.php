@@ -22,6 +22,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -106,6 +107,38 @@ class DocumentSharingTest extends TestCase
         $this->get(route('documents.sharing.index', [$tenant, $v1->document_id]))->assertNotFound();
         $this->actingAs($owner)->get(route('shared-documents.show', $grant))->assertNotFound();
         $this->actingAs(User::factory()->create())->get(route('shared-documents.download', $grant))->assertNotFound();
+    }
+
+    public function test_public_navigation_preserves_exact_document_grants_and_cannot_restore_revoked_access(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->workspaceFor($owner);
+        $v1 = $this->version($owner, $tenant);
+        $v2 = $this->version($owner, $tenant, $v1);
+        $recipient = User::factory()->create();
+        $other = $this->workspaceFor($recipient, 'Espacio privado del destinatario');
+        $invite = $this->invitation($owner, $tenant, $v1, $recipient);
+        $grant = app(AcceptResourceInvitation::class)->execute($recipient, $this->proof($invite));
+        $publicRoutes = collect(Route::getRoutes())->filter(fn ($route) => $route->getName() === 'home' || str_starts_with($route->getName() ?? '', 'public.'));
+        $this->assertCount(16, $publicRoutes);
+        $this->actingAs($recipient)->withSession(['current_workspace_id' => $other->id]);
+
+        foreach ($publicRoutes as $route) {
+            $this->get(route($route->getName()))->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->missing('auth')->missing('workspace')->missing('documents')->missing('grants'))
+                ->assertDontSee($recipient->email)->assertDontSee($tenant->id)->assertDontSee('Título privado no compartido');
+            $this->get(route('shared-documents.show', $grant))->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('document.number', 1)->missing('document.title')->missing('document.description'));
+            $this->get(route('workspaces.show', $tenant))->assertNotFound();
+        }
+
+        $this->get(route('documents.download', [$tenant, $v1->document_id, $v2->id]))->assertNotFound();
+        $this->actingAs($owner)->delete(route('documents.sharing.revoke', [$tenant, $v1->document_id, $invite]))->assertRedirect();
+        $this->actingAs($recipient)->get(route('home'))->assertOk();
+        $this->get(route('shared-documents.index'))->assertOk()->assertInertia(fn (Assert $page) => $page->where('documents.total', 0));
+        $this->get(route('shared-documents.show', $grant))->assertNotFound();
+        $this->get(route('shared-documents.download', $grant))->assertNotFound();
+        $this->assertSame(1, $tenant->memberships()->count());
     }
 
     public function test_metadata_only_does_not_grant_file_and_bad_integrity_blocks_authorized_file(): void
