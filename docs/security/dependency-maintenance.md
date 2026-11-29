@@ -65,3 +65,40 @@ GitHub Actions comprueba además PHP 8.3/8.4 y el job dependency-audit sobre el 
 La instalación avisa que ESLint 9.39.5 llegó a EOL y que lucide-vue-next fue deprecado a favor de @lucide/vue. Las [fechas oficiales de soporte de ESLint](https://eslint.org/version-support/) y la [guía de Lucide Vue](https://lucide.dev/guide/vue) requieren planificar migraciones con revisión de compatibilidad de plugins y de imports/iconos. No se declara que esas herramientas tengan soporte activo por pasar audit; tampoco se ocultan sus warnings.
 
 Se mantienen en esta entrega de parches para evitar mezclar la migración del lint y los componentes visuales con la resolución de los avisos identificados. Desarrollo debe abrir un mantenimiento acotado antes de ampliar las herramientas dependientes; estos seguimientos no son excepciones a vulnerabilidades ni autorizan una compra de soporte comercial. El override de minimatch se revisa en la próxima actualización de typescript-eslint.
+
+## Revisión del 29 de noviembre de 2026
+
+La revalidación de PUB1.5 encontró 13 avisos en cinco paquetes del lockfile
+aprobado el 22 de noviembre. Ese resultado histórico no certifica seguridad
+futura. Se verificaron requisitos y resolución con un dry-run antes de instalar;
+se conservaron Laravel 12.71.0, la plataforma PHP 8.3 y las dependencias npm.
+No se omiten avisos ni dependencias de desarrollo.
+
+| Paquete | Anterior | Corregida instalada |
+|---|---|---|
+| symfony/http-foundation | 7.4.23 | 7.4.25, dependencia transitiva compatible |
+| symfony/http-kernel | 7.4.23 | 7.4.24 |
+| symfony/mailer | 7.4.19 | 7.4.24 |
+| symfony/routing | 7.4.23 | 7.4.24 |
+| symfony/serializer | 7.4.23 | 7.4.24 |
+| web-auth/webauthn-lib | 5.3.9 | 5.3.13 |
+
+La actualización parcial usa versiones explícitas y cambios mínimos; no cambia
+composer.json ni añade paquetes. Symfony conserva su rama 7.4 compatible con
+PHP 8.3; WebAuthn conserva la rama 5.3. Esto no demuestra explotación previa ni
+que todas las funciones afectadas sean utilizadas por la aplicación.
+
+Fuentes primarias revisadas: [HttpKernel](https://symfony.com/cve-2026-133743),
+[Mailer](https://symfony.com/cve-2026-133751),
+[Routing](https://symfony.com/cve-2026-133746),
+[Serializer](https://symfony.com/cve-2026-133761) y
+[WebAuthn 5.3.13](https://github.com/web-auth/webauthn-framework/security/advisories/GHSA-rxc4-cg58-jrpw).
+Composer informa también los restantes avisos cubiertos por esas versiones.
+
+Las primeras consultas/descargas fallaron por timeouts de Packagist, GitHub y
+npm. El fallback de npm devolvió además “Invalid package tree”; no se atribuyó
+ese error al lockfile sin evidencia ni se regeneró para silenciarlo. Tras
+restablecer la conectividad se completó la instalación y las auditorías directas
+Composer/npm informaron cero avisos. Los errores de consulta siguen fallando
+CI; no se cambiaron sus políticas. La revisión funcional y sus límites se
+registran en [PUB1.5](../implementation/pub1-review.md).

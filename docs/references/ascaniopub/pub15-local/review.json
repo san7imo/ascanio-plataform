@@ -1,0 +1,688 @@
+{
+  "reviewedAt": "2026-11-29T14:38:52.320Z",
+  "viewportCapturesOnly": true,
+  "pages": [
+    {
+      "path": "/",
+      "width": 1440,
+      "headings": [
+        "Distribución Musical"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/home-1440.jpg",
+      "sampleCapture": "home-1440.jpg"
+    },
+    {
+      "path": "/distribucion-digital",
+      "width": 1440,
+      "headings": [
+        "Distribución Digital"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/distribucion-digital-1440.jpg"
+    },
+    {
+      "path": "/publishing",
+      "width": 1440,
+      "headings": [
+        "Publishing"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/publishing-1440.jpg",
+      "sampleCapture": "publishing-1440.jpg"
+    },
+    {
+      "path": "/identidad-visual",
+      "width": 1440,
+      "headings": [
+        "Identidad Visual"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/identidad-visual-1440.jpg"
+    },
+    {
+      "path": "/desarrollo-web",
+      "width": 1440,
+      "headings": [
+        "Desarrollo Web"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/desarrollo-web-1440.jpg"
+    },
+    {
+      "path": "/medios-de-comunicacion",
+      "width": 1440,
+      "headings": [
+        "Medios de Comunicación"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/medios-de-comunicacion-1440.jpg"
+    },
+    {
+      "path": "/social-media",
+      "width": 1440,
+      "headings": [
+        "Social Media"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/social-media-1440.jpg"
+    },
+    {
+      "path": "/tus-primeros-pasos",
+      "width": 1440,
+      "headings": [
+        "Tus Primeros Pasos"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/tus-primeros-pasos-1440.jpg"
+    },
+    {
+      "path": "/contacto",
+      "width": 1440,
+      "headings": [
+        "Comunícate con nosotros"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/contacto-1440.jpg"
+    },
+    {
+      "path": "/shop",
+      "width": 1440,
+      "headings": [
+        "Shop"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/shop-1440.jpg",
+      "sampleCapture": "shop-1440.jpg"
+    },
+    {
+      "path": "/product/distribucion-vevo",
+      "width": 1440,
+      "headings": [
+        "Distribución VEVO"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-distribucion-vevo-1440.jpg"
+    },
+    {
+      "path": "/product/sincronizacion",
+      "width": 1440,
+      "headings": [
+        "Sincronización"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-sincronizacion-1440.jpg"
+    },
+    {
+      "path": "/product/smart-url",
+      "width": 1440,
+      "headings": [
+        "Smart URL"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-smart-url-1440.jpg"
+    },
+    {
+      "path": "/privacy-policy",
+      "width": 1440,
+      "headings": [
+        "POLÍTICA DE PRIVACIDAD"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/privacy-policy-1440.jpg"
+    },
+    {
+      "path": "/aviso-legal",
+      "width": 1440,
+      "headings": [
+        "AVISO LEGAL"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/aviso-legal-1440.jpg"
+    },
+    {
+      "path": "/politica-de-cookies",
+      "width": 1440,
+      "headings": [
+        "POLÍTICA DE COOKIES"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/politica-de-cookies-1440.jpg"
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "headings": [
+        "Distribución Musical"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/home-390.jpg"
+    },
+    {
+      "path": "/distribucion-digital",
+      "width": 390,
+      "headings": [
+        "Distribución Digital"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/distribucion-digital-390.jpg"
+    },
+    {
+      "path": "/publishing",
+      "width": 390,
+      "headings": [
+        "Publishing"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/publishing-390.jpg"
+    },
+    {
+      "path": "/identidad-visual",
+      "width": 390,
+      "headings": [
+        "Identidad Visual"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/identidad-visual-390.jpg"
+    },
+    {
+      "path": "/desarrollo-web",
+      "width": 390,
+      "headings": [
+        "Desarrollo Web"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/desarrollo-web-390.jpg"
+    },
+    {
+      "path": "/medios-de-comunicacion",
+      "width": 390,
+      "headings": [
+        "Medios de Comunicación"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/medios-de-comunicacion-390.jpg"
+    },
+    {
+      "path": "/social-media",
+      "width": 390,
+      "headings": [
+        "Social Media"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/social-media-390.jpg"
+    },
+    {
+      "path": "/tus-primeros-pasos",
+      "width": 390,
+      "headings": [
+        "Tus Primeros Pasos"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/tus-primeros-pasos-390.jpg",
+      "sampleCapture": "tus-primeros-pasos-390.jpg"
+    },
+    {
+      "path": "/contacto",
+      "width": 390,
+      "headings": [
+        "Comunícate con nosotros"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/contacto-390.jpg",
+      "sampleCapture": "contacto-390.jpg"
+    },
+    {
+      "path": "/shop",
+      "width": 390,
+      "headings": [
+        "Shop"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/shop-390.jpg"
+    },
+    {
+      "path": "/product/distribucion-vevo",
+      "width": 390,
+      "headings": [
+        "Distribución VEVO"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-distribucion-vevo-390.jpg",
+      "sampleCapture": "product-distribucion-vevo-390.jpg"
+    },
+    {
+      "path": "/product/sincronizacion",
+      "width": 390,
+      "headings": [
+        "Sincronización"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-sincronizacion-390.jpg"
+    },
+    {
+      "path": "/product/smart-url",
+      "width": 390,
+      "headings": [
+        "Smart URL"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/product-smart-url-390.jpg"
+    },
+    {
+      "path": "/privacy-policy",
+      "width": 390,
+      "headings": [
+        "POLÍTICA DE PRIVACIDAD"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/privacy-policy-390.jpg",
+      "sampleCapture": "privacy-policy-390.jpg"
+    },
+    {
+      "path": "/aviso-legal",
+      "width": 390,
+      "headings": [
+        "AVISO LEGAL"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/aviso-legal-390.jpg"
+    },
+    {
+      "path": "/politica-de-cookies",
+      "width": 390,
+      "headings": [
+        "POLÍTICA DE COOKIES"
+      ],
+      "lang": "es",
+      "description": true,
+      "overflow": false,
+      "brokenImages": [],
+      "privateProps": [],
+      "externalResources": [],
+      "forms": 0,
+      "enabledFields": 0,
+      "localCapture": ".local/pub15-review/politica-de-cookies-390.jpg"
+    }
+  ],
+  "interactions": {
+    "closedMenuEscapeRetainsFocus": true,
+    "menuKeyboard": true,
+    "shopDescendingOrder": [
+      "Smart URL",
+      "Sincronización",
+      "Distribución VEVO"
+    ],
+    "guideKeyboardPanels": 16,
+    "galleryKeyboardWithReducedMotion": true,
+    "publicLoginPublicRootViews": true
+  },
+  "links": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/aviso-legal",
+      "status": 200
+    },
+    {
+      "path": "/contacto",
+      "status": 200
+    },
+    {
+      "path": "/desarrollo-web",
+      "status": 200
+    },
+    {
+      "path": "/distribucion-digital",
+      "status": 200
+    },
+    {
+      "path": "/identidad-visual",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/medios-de-comunicacion",
+      "status": 200
+    },
+    {
+      "path": "/politica-de-cookies",
+      "status": 200
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200
+    },
+    {
+      "path": "/product/distribucion-vevo",
+      "status": 200
+    },
+    {
+      "path": "/product/sincronizacion",
+      "status": 200
+    },
+    {
+      "path": "/product/smart-url",
+      "status": 200
+    },
+    {
+      "path": "/publishing",
+      "status": 200
+    },
+    {
+      "path": "/register",
+      "status": 200
+    },
+    {
+      "path": "/shop",
+      "status": 200
+    },
+    {
+      "path": "/social-media",
+      "status": 200
+    },
+    {
+      "path": "/tus-primeros-pasos",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "passed": true,
+  "externalLinksNotFollowed": [
+    {
+      "href": "https://aepd.es/",
+      "label": "www.aepd.es"
+    },
+    {
+      "href": "https://ascaniopub.com/aviso-legal/",
+      "label": "Ver texto en el sitio actual"
+    },
+    {
+      "href": "https://ascaniopub.com/cart/",
+      "label": "Carrito actual"
+    },
+    {
+      "href": "https://ascaniopub.com/contacto/",
+      "label": "Abrir formulario actual"
+    },
+    {
+      "href": "https://ascaniopub.com/my-account/",
+      "label": "Cuenta comercial"
+    },
+    {
+      "href": "https://ascaniopub.com/politica-de-cookies/",
+      "label": "Ver texto en el sitio actual"
+    },
+    {
+      "href": "https://ascaniopub.com/privacy-policy/",
+      "label": "Ver texto en el sitio actual"
+    },
+    {
+      "href": "https://ascaniopub.com/product/distribucion-vevo/",
+      "label": "Elegir y comprar en la tienda actual"
+    },
+    {
+      "href": "https://ascaniopub.com/product/sincronizacion/",
+      "label": "Elegir y comprar en la tienda actual"
+    },
+    {
+      "href": "https://ascaniopub.com/product/smart-url/",
+      "label": "Elegir y comprar en la tienda actual"
+    },
+    {
+      "href": "https://ascaniopub.com/request-quote/",
+      "label": "Solicitar presupuesto"
+    },
+    {
+      "href": "https://ascaniopub.com/shop/",
+      "label": "Comprar en la tienda actual"
+    },
+    {
+      "href": "https://distribution.ascanioagency.com/about/anti_fraud",
+      "label": "Política Antifraude"
+    },
+    {
+      "href": "https://kromahost.com/",
+      "label": "Kroma Hosting"
+    },
+    {
+      "href": "https://kromahost.com/cart.php?a=add&pid=3",
+      "label": "Continuar en Kroma Hosting"
+    },
+    {
+      "href": "https://kromahost.com/cart.php?a=add&pid=4",
+      "label": "Continuar en Kroma Hosting"
+    },
+    {
+      "href": "https://kromahost.com/cart.php?a=add&pid=5",
+      "label": "Continuar en Kroma Hosting"
+    },
+    {
+      "href": "https://support.google.com/accounts/answer/61416?hl=es",
+      "label": "https://support.google.com/accounts/answer/61416?hl=es"
+    }
+  ],
+  "captureScope": "32 viewport captures locally; seven representative samples versioned; no full-page or pixel equivalence claim."
+}

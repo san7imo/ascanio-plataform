@@ -94,3 +94,24 @@ originales y procedencia editorial. Estas evidencias no prueban compra, envío,
 disponibilidad de dominios, aceptación de registros ni publicación. El [paquete
 PUB1](../../implementation/pub1-public-site.md#segunda-entrega-pub13--servicios-y-guía)
 recoge los ajustes deliberados y los recorridos que siguen pendientes.
+
+## Contacto, productos y legales locales
+
+PUB1.4 parte de main cf8944e (servicios/guía integrados mediante PR #15). Su
+[matriz de ocho páginas](pub14-local/manifest.json) distingue capturas completas
+de contacto/listado/productos y capturas de viewport de las páginas legales,
+con medidas de cuerpo completo en [review.json](pub14-local/review.json). El
+[manifiesto de recursos y cambios editoriales](pub14-assets.json) identifica
+imágenes, copias de origen y vínculos retirados. El [paquete PUB1](../../implementation/pub1-public-site.md#tercera-entrega-pub14--contacto-productos-y-legales)
+explica las vistas previas deshabilitadas y los destinos de operación existentes.
+No se envió contacto, eligió compra o vinculó una cuenta comercial. La revisión
+de los textos y de los enlaces ajenos del aviso original sigue pendiente.
+
+
+PUB1.5 añade una [medición conjunta](pub15-local/review.json) de 32 casos para
+las dieciséis páginas a 1440/390 px. Siete muestras de viewport están versionadas
+en pub15-local; el script conserva las 32 capturas en .local/pub15-review.
+La [revisión y sus límites](../../implementation/pub1-review.md) distinguen
+mediciones de DOM/HTTP, muestreo visual y revisión editorial pendiente. No hubo
+envíos, búsquedas o compras externas. La referencia original del 22 de noviembre
+UTC se conserva sin cambios.

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -36,6 +37,10 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         if ($request->routeIs('home', 'public.*')) {
+            // Shared props are merged by the response factory. A reused application
+            // must not retain account props from an earlier private response.
+            Inertia::flushShared();
+
             return parent::share($request);
         }
 
