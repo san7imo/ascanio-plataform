@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "readOnlyRevalidation": true,
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear obra de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear obra de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Obras de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obras de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36/sharing",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compartir Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/shared-works",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obras compartidas conmigo"
+    }
+  ],
+  "revisionKeyboard": true,
+  "editFormPreservesCredit": true,
+  "mfaGate": true,
+  "visualOnlyPublicPages": true,
+  "passed": true
+}

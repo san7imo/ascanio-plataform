@@ -28,13 +28,13 @@ class AcceptResourceInvitation
                 abort_unless($user, 403);
                 $invitation = $this->recipient->find($proof, $user);
                 $grant = ResourceGrant::create([
-                    'tenant_id' => $tenant->id, 'document_version_id' => $invitation->document_version_id, 'invitation_id' => $invitation->id,
+                    'tenant_id' => $tenant->id, 'document_version_id' => $invitation->document_version_id, 'work_id' => $invitation->work_id, 'invitation_id' => $invitation->id,
                     'user_id' => $user->id, 'inviter_id' => $invitation->inviter_id,
                     'source_membership_id' => $invitation->source_membership_id, 'source_access_version' => $invitation->source_access_version,
                     'capability' => $invitation->capability, 'projection' => $invitation->projection, 'expires_at' => $invitation->expires_at,
                 ]);
                 $invitation->update(['status' => 'accepted', 'accepted_by_id' => $user->id, 'accepted_at' => now()]);
-                $this->audit->execute($user, $tenant, 'resource_invitation.accepted', 'resource_grant', $grant->id, ['invitation_id' => $invitation->id, 'document_version_id' => $grant->document_version_id, 'projection' => $grant->projection]);
+                $this->audit->execute($user, $tenant, 'resource_invitation.accepted', 'resource_grant', $grant->id, ['invitation_id' => $invitation->id, 'document_version_id' => $grant->document_version_id, 'work_id' => $grant->work_id, 'projection' => $grant->projection]);
 
                 return $grant;
             }, 3);

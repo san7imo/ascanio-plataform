@@ -3,6 +3,7 @@
 namespace Tests\Feature\Workspaces;
 
 use App\Models\User;
+use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\IdentityAccess\Actions\CreateWorkspace;
 use App\Modules\IdentityAccess\Actions\InvitationRoles;
@@ -109,6 +110,24 @@ class WorkspaceConcurrencyTest extends TestCase
         }
     }
 
+    public function test_concurrent_work_edits_keep_one_success_and_one_stale_rejection(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->workspaceFor($owner);
+        $editor = User::factory()->create();
+        $this->memberFor($tenant, $editor, ['tenant.view', 'catalog.work.view', 'catalog.work.update']);
+        app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
+        $party = app(SaveTenantParty::class)->execute($owner, $tenant, null, ['kind' => 'person', 'display_name' => 'Crédito sintético', 'business_type_codes' => [], 'identifiers' => []]);
+        $work = app(SaveWork::class)->execute($owner, $tenant, null, ['title' => 'Obra concurrente', 'alternate_titles' => [], 'contributors' => [['tenant_party_id' => $party->id, 'role_code' => 'composer']]]);
+        $results = $this->race([['edit-work', $owner->id, $tenant->id, $work->id], ['edit-work', $editor->id, $tenant->id, $work->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertSame(2, $work->fresh()->version);
+        $this->assertSame(2, DB::table('work_revisions')->where('work_id', $work->id)->count());
+        $this->assertSame(1, DB::table('work_contributors')->where('work_id', $work->id)->count());
+    }
+
     public function test_two_concurrent_creations_with_one_key_create_one_atomic_workspace(): void
     {
         $user = User::factory()->create();
@@ -161,7 +180,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 6])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 7])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

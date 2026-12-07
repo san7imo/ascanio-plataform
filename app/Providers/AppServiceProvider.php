@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Catalog\Models\Work;
+use App\Modules\Catalog\Policies\WorkPolicy;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Policies\DocumentPolicy;
 use App\Modules\Documents\Storage\CapacityProbe;
@@ -52,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         Queue::exceptionOccurred($clearContext);
         Queue::failing($clearContext);
         Queue::looping($clearContext);
+        Gate::policy(Work::class, WorkPolicy::class);
         Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::policy(ResourceGrant::class, ResourceGrantPolicy::class);
         Gate::policy(Document::class, DocumentPolicy::class);

@@ -1,0 +1,70 @@
+{
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear obra de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear obra de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Obras de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obras de composición"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36/sharing",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compartir Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/shared-works",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obras compartidas conmigo"
+    }
+  ],
+  "interactions": [
+    "create-local-counterpart",
+    "create-work-with-credit-without-iswc-or-recording",
+    "edit-work-retains-two-revisions",
+    "search-with-empty-result",
+    "sharing-keeps-mfa-gate",
+    "public-root-has-no-account-or-work-props"
+  ],
+  "privateFontRequestsBlocked": true,
+  "workspacePath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571",
+  "workPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/works/01a227eb-e917-723a-aab5-b16cb5edaf36",
+  "passed": true,
+  "viewportOnly": true,
+  "samples": [
+    "work-create-mobile.jpg",
+    "work-show-desktop.jpg",
+    "work-index-mobile.jpg"
+  ]
+}

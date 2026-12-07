@@ -3,6 +3,7 @@
 namespace App\Modules\IdentityAccess\Queries;
 
 use App\Models\User;
+use App\Modules\Catalog\Models\Work;
 use App\Modules\IdentityAccess\Models\Tenant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
@@ -52,6 +53,7 @@ class WorkspaceQueries
 
         return [
             'id' => $tenant->id, 'name' => $tenant->name, 'locale' => $tenant->locale, 'timezone' => $tenant->timezone,
+            'can_view_works' => Gate::allows('viewAny', [Work::class, $tenant]),
             'can_view_documents' => $this->access->allows(auth()->user(), $tenant, 'documents.view'),
             'can_view_parties' => $this->access->allows(auth()->user(), $tenant, 'parties.view'),
             'can_update' => Gate::allows('update', $tenant), 'can_view_members' => Gate::allows('viewMembers', $tenant),

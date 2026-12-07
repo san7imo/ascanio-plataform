@@ -171,9 +171,13 @@ defineProps<{ service: PublicServiceContent; canRegister: boolean }>();
                             {{ feature }}
                         </li>
                     </ul>
-                    <a :href="plan.href" class="public-secondary-button"
-                        >Continuar en Kroma Hosting</a
+                    <button
+                        type="button"
+                        disabled
+                        class="public-secondary-button"
                     >
+                        Plan de referencia
+                    </button>
                     <p class="public-hosting-note">{{ plan.footer }}</p>
                 </article>
             </section>

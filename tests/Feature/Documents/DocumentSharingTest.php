@@ -294,7 +294,8 @@ class DocumentSharingTest extends TestCase
                 DB::transaction(fn () => ResourceInvitation::query()->create(array_merge($proposal, $invalid)));
                 $this->fail('Typed target or projection constraints were not enforced.');
             } catch (QueryException $exception) {
-                $this->assertSame(isset($invalid['tenant_id']) ? '23503' : (array_key_exists('document_version_id', $invalid) ? '23502' : '23514'), $exception->errorInfo[0]);
+                // C1 makes each typed FK nullable; exactly-one is now enforced by CHECK.
+                $this->assertSame(isset($invalid['tenant_id']) ? '23503' : '23514', $exception->errorInfo[0]);
             }
         }
     }

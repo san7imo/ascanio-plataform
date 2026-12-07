@@ -11,7 +11,7 @@ final class DocumentSharingAuthority
     // grant query (including counts/pagination). No cached permission snapshot.
     public function constrain(Builder $query, string $table): Builder
     {
-        $query->join('tenants as custody', 'custody.id', '=', $table.'.tenant_id')
+        $query->whereNotNull($table.'.document_version_id')->join('tenants as custody', 'custody.id', '=', $table.'.tenant_id')
             ->join('tenant_memberships as source', function (JoinClause $join) use ($table) {
                 $join->on('source.tenant_id', '=', $table.'.tenant_id')->on('source.id', '=', $table.'.source_membership_id')
                     ->on('source.user_id', '=', $table.'.inviter_id')->on('source.access_version', '=', $table.'.source_access_version');

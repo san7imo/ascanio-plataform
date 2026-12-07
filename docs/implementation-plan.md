@@ -103,18 +103,20 @@ Para documentos, revisar consistencia, enlaces locales, Markdown y diff --check.
 
 ## 4.1. Fachada pública institucional — PUB0 a PUB3
 
+**Revisión del 29 de noviembre:** [ADR 0003](adr/0003-public-visual-scope-and-core-priority.md) limita la fachada a presentación visual, retira la conservación/integración de compra y retoma C1. PUB1.1–PUB1.5 están integrados en main b8257d3; la revisión visual es suficiente para esta etapa. PUB2/PUB3 y publicación quedan diferidos a una tarea específica, sin bloquear core ni modificar producción.
+
 La solicitud del titular modifica el aplazamiento de la web institucional, con sustitución explícita en [ADR 0002](adr/0002-public-institutional-site.md). Sitio público significa la web anónima de Ascanio. Portal de participantes significa el área autenticada de G1 y módulos posteriores. La marca pública no modifica la custodia, las policies ni las capacidades del core.
 
 | ID / dependencias | Entrega | Criterios de cierre |
 |---|---|---|
 | PUB0 / solicitud del titular | Inventario del sitio actual, rutas, recursos, estados y capturas; decisión comercial | Evidencia real fechada y galería desktop/móvil; distinguir páginas visibles, productos, legales, rutas heredadas y enlaces externos; no afirmar que una compra o formulario funciona por haberlo visto |
 | PUB1 / PUB0 y base integrada revisada | Réplica visual del sitio institucional: layout, marca, navegación, portada, páginas de servicios, guía, contacto, listado y fichas de productos, páginas legales vigentes | Conservar composición, tipografía, imágenes, banners, tarjetas, acordeones y responsive de referencia; recursos versionados, sin hotlinks como dependencia de entrega; rutas públicas anónimas y entrada a la aplicación identificada; sin consultas privadas |
-| PUB2 / PUB1, destinos y mecanismos comprobados | Conectar navegación, contacto, preferencias de cookies, enlaces comerciales existentes, buscador de dominios y acceso Fortify | Formularios con validación/CSRF/rate limits y errores reales; correo solo mediante transporte autorizado, sin éxito ficticio; mantener compra actual y enlaces externos, sin carrito/pagos nuevos; endpoints de búsqueda reales permitidos o acceso explícito al servicio existente; cookies/tracking según configuración revisada |
-| PUB3 / PUB1–PUB2; O0 aplicable antes de staging/publicación | Validación de paridad, accesibilidad, SEO y transición desde el sitio actual | Comparar a 1440 px y 390 px, incluyendo menú móvil, teclado/foco, acordeones, slider y consentimiento; comprobar rutas/estados/links/metadata/404 y mapa de redirecciones; probar que invitaciones/documentos siguen requiriendo autorización; preservar compra existente y planear cambio de dominio solo en una tarea de producción autorizada |
+| PUB2 / diferido por ADR 0003 | Eventuales recorridos públicos de contacto/búsqueda/terceros, solo si se solicitan | No conservar ni integrar compra, WordPress, carrito, checkout o cuentas comerciales; sin resultados simulados ni nueva dependencia del core |
+| PUB3 / diferido; O0 antes de staging/publicación | Revisión editorial, SEO, accesibilidad y transición cuando se solicite publicar | La aceptación visual local no autoriza cambiar DNS/raíz/WordPress; mantener privacidad y planear transición solo en tarea de producción específica. Sin obligación de conservar compra |
 
-Alcance editorial: la portada y las ocho páginas principales de la referencia, las tres fichas comerciales detectadas, el listado de productos y las páginas legales que se confirmen vigentes. El sitemap también enumera cuenta/carrito/checkout, presupuesto y contenido heredado. Las rutas de compra se preservan en su sistema actual; la ficha de cuenta comercial no se convierte en el portal de G1 ni se vinculan usuarios WordPress por email. El [inventario](references/ascaniopub/README.md) declara qué rutas se visitaron y cuáles solo se descubrieron. No se añade un blog/CMS, buscador global de tenants o motor de tiendas por la existencia de entradas en el sitemap.
+Alcance editorial: la portada y las ocho páginas principales de la referencia, las tres fichas comerciales detectadas, el listado de productos y las páginas legales que se confirmen vigentes. El sitemap también enumera cuenta/carrito/checkout, presupuesto y contenido heredado. Las rutas comerciales se conservan solo en el inventario histórico; quedan fuera de la réplica operativa y no se vinculan usuarios WordPress por email. El [inventario](references/ascaniopub/README.md) declara qué rutas se visitaron y cuáles solo se descubrieron. No se añade un blog/CMS, buscador global de tenants o motor de tiendas por la existencia de entradas en el sitemap.
 
-El sitio actual usa WordPress/Elementor y componentes de slider, cookies y comercio. La réplica se implementará en el stack Laravel/Vue existente, con contenido público separado de los módulos de negocio. La compra conserva su backend existente, fuera del core SaaS; antes del corte debe definirse la convivencia de rutas/hosts en Kroma y comprobar enlaces, recursos y callbacks. Conservar un href absoluto al dominio que se va a reemplazar no demuestra continuidad de la tienda. No mover el WordPress, cambiar DNS, vhosts o document roots en PUB0 ni contratar servicios.
+El sitio actual usa WordPress/Elementor y componentes de slider, cookies y comercio. La réplica se implementará en el stack Laravel/Vue existente, con contenido público separado de los módulos de negocio. Por ADR 0003 no se integra ningún backend comercial ni se conservan recorridos de compra. La producción existente no se toca y su futura transición requiere alcance operativo propio. No mover el WordPress, cambiar DNS, vhosts o document roots en PUB0 ni contratar servicios.
 
 La referencia detectó carga diferida del JavaScript: antes y después de interacción aparecen estados distintos. El slider inicializado tiene un contenedor padre de altura cero y puede superponerse al contenido. Se conservan capturas/diagnóstico de ambos estados. La réplica debe mostrar las secciones en orden, reservar altura para imágenes/banners y funcionar con teclado/móvil; se registrará cualquier diferencia deliberada de accesibilidad o corrección de incidencias sin sustituir el diseño de marca.
 
@@ -298,30 +300,30 @@ Los responsables son funciones, sin asumir nombres ni disponibilidad de equipo. 
 | Receptor, versión CWR, remitente, capacidad y fixtures | Producto con receptor; desarrollo valida | T2; aceptación externa requiere T3 |
 | Retención, soporte, residencia, protección de datos y RPO/RTO | Titular/operación con asesoría aplicable | Piloto con datos reales |
 | Contenido público vigente, rutas de legado y datos comerciales/legales | Titular con desarrollo | PUB1; revisión antes de publicación |
-| Convivencia de la réplica y compra existente, destinos de contacto/búsqueda y tracking | Titular/operación con desarrollo y proveedor | PUB2/PUB3; conservar compra actual, sin pagos propios |
+| Publicación futura, contacto/búsqueda y terceros, diferidos por ADR 0003 | Titular/operación con desarrollo y proveedor | Solo la tarea pública futura autorizada; sin integración comercial ni dependencia del core |
 | Tiempo disponible del equipo y tamaño de entregas | Titular/equipo | Compromisos de calendario; reestimar después de Foundation |
 
 Coedición/sincronización entre workspaces no es una decisión pendiente para poder comenzar: queda fuera del MVP. Incorporarla exigiría una decisión nueva sobre tenancy/visibilidad. No existen obligaciones de comprar otro servidor, S3 u otro servicio por la aprobación de este plan.
 
 ## 12. Orden de ejecución y siguiente entrega
 
-**PUB1 está en ejecución**, acotado por su [paquete de trabajo](implementation/pub1-public-site.md). Main cf8944e contiene G1, el plan público y PUB1.1–PUB1.3 integrados; CI PHP 8.3/8.4 del PR #15 aprobado antes del merge. PUB1.4 y su [revisión conjunta PUB1.5](implementation/pub1-review.md) están preparados localmente para el PR #16, sin integrar ni publicar. El trabajo de revisión en fix/public-site-review comprueba las dieciséis páginas, teclado, enlaces y aislamiento al alternar el portal compartido. El siguiente paso es integrar con checks vigentes y concretar las rutas/contacto/terceros de PUB2. PUB0 conserva su referencia original.
+**La revisión visual local está aceptada y se retoma C1.** Main b8257d3 integra PUB1.1–PUB1.5 mediante PRs #14–#16, con CI PHP 8.3/8.4 aprobado antes del merge de #16. [ADR 0003](adr/0003-public-visual-scope-and-core-priority.md) sustituye la decisión de conservar compra y la prioridad pública. C1 se implementa en feat/catalog-works conforme a su [paquete y límites](implementation/c1-works.md). No se declara publicación ni se habilitan archivos reales.
 
 ### 12.1. Secuencia de trabajo
 
 | Orden | Trabajo | Resultado que habilita el siguiente paso |
 |---|---|---|
-| 1 | Completado: integrar G1 y el plan público, PRs #12 y #13 | Main f732ecb conserva el acceso privado, ADR 0002, PUB0–PUB3 y la compra existente; conflicto documental resuelto y CI de la combinación aprobado |
-| 2 | Implementar PUB1 por entregas enfocadas desde main; actual feat/public-commerce-contact-legal | Portada, servicios y guía integrados; contacto/listado/productos/legales preparados en PUB1.4. PUB1.5 prepara la revisión conjunta de las dieciséis páginas y corrige foco y props retenidas al alternar respuestas privadas/públicas; pendiente integración de PR #16. Compra/envío siguen en el sistema actual y la revisión editorial/operativa queda pendiente |
-| 3 | Implementar las partes definidas de PUB2 | Navegación, acceso, consentimiento y enlaces comprobados; conectar contacto/búsqueda solo con destino real autorizado. Conservar la compra existente; las dependencias no resueltas quedan registradas por recorrido |
-| 4 | Ejecutar la validación local de PUB3 | Comparación desktop/móvil, accesibilidad, SEO, rutas y privacidad aprobadas; lista explícita de pendientes operativos para publicar |
-| 5 | Retomar C1, sin esperar el despliegue | Work/composición y créditos locales, incluyendo obras sin recording; grants tipados y políticas ampliados sobre el recurso real |
-| 6 | Continuar C2 → C3 → P2 y después R1–R3 | Recording/vínculos, releases, representación/evidencia y finalmente derechos/splits según dependencias y decisiones de cada tarea |
-| 7 | Continuar K1–K3 y T1–T3 cuando existan sus decisiones | Contratos/firma con contenido/proveedor definidos y Registration/CWR con receptor/perfil oficial; no usar su planificación como autorización para implementar todo |
+| 1 | Integrado: Foundation, P1, D1 y G1; fachada PUB1, PRs #14–#16 | Base main b8257d3; presentación visual aceptada para esta etapa. Sin integración comercial ni cambios de producción |
+| 2 | C1 — Work/composición y créditos locales, en ejecución | Obras sin grabación/identificadores obligatorios; historial, scope de edición, grants e invitaciones tipados sobre Work, proyecciones y revocación comprobadas |
+| 3 | C2 — Recording y relación N:M con Work; ArtistProfile | Una obra admite varias grabaciones y viceversa, con créditos y custodia coherentes |
+| 4 | C3 — Release y ocurrencias ordenadas | Recording reutilizable con orden por disco/posición y FKs coherentes por tenant |
+| 5 | P2 y después R1–R3 | Representación/evidencia separada de autorización; derechos/splits con base y alcance explícitos |
+| 6 | K1–K3 y T1–T3 cuando existan sus decisiones | Contratos/firma con contenido/proveedor y Registration/CWR con receptor/perfil oficial. El roadmap no autoriza implementarlos anticipadamente |
+| Diferido | PUB2/PUB3 y publicación | Solo si se solicita después; no conservar compra ni crear carrito/pagos, integrar WordPress o bloquear C1 |
 
-O0/O1 avanzan en paralelo. Si alguna integración PUB2 o el cierre operativo PUB3 queda pendiente por soporte, correo o enrutamiento, se termina lo independiente, se conserva el estado pendiente y se avanza con C1. La prioridad de interfaz pública no convierte el despliegue en una dependencia del catálogo. Las puertas de hitos 4–6 siguen vigentes.
+O0/O1 avanzan en paralelo y siguen condicionando despliegue y archivos reales. Se mantiene el desarrollo local con datos sintéticos. Las puertas de hitos 4–6 continúan vigentes.
 
-### 12.2. Primer paquete: cómo ejecutar PUB1
+### 12.2. Paquete visual ya integrado: referencia histórica
 
 1. Inventariar y versionar recursos de marca; preparar layout, navegación y mapa de rutas.
 2. Construir la portada y compararla con las capturas antes de extender la plantilla.
@@ -338,11 +340,11 @@ El [paquete PUB1](implementation/pub1-public-site.md) contiene las rutas, pasos 
 | PostgreSQL/Redis asignados, endpoints, límites y workers de Kroma | Titular/proveedor; desarrollo contrasta | Cierre O0 y despliegue de la aplicación | Desarrollo y pruebas locales con PostgreSQL/Redis |
 | Cuota/inodos, ruta privada, escáner, capacidad y retención | Titular/proveedor con desarrollo | Cierre O1, adaptadores reales y cargas de archivos reales | G1/catálogo con fixtures; réplica de recursos públicos |
 | Transporte/destino de contacto y búsqueda de dominios | Titular/proveedor con desarrollo | Habilitar esos recorridos PUB2 en operación | Navegación, páginas, endpoints sintéticos de prueba y otros recorridos reales ya definidos |
-| Convivencia de rutas y compra WordPress existente | Titular/operación con desarrollo | Reemplazar el sitio público o su raíz de dominio | Réplica local y enlaces de referencia; no mover ni modificar la tienda |
+| Transición futura de la web existente, diferida por ADR 0003 | Titular/operación con desarrollo | Cambiar raíz/DNS o retirar servicios de producción | Core local sin integración comercial; conservar producción intacta hasta una instrucción específica |
 | Contenido comercial/legal vigente y rutas heredadas | Titular con revisión de contenido aplicable | Publicar textos definitivos y ejecutar redirecciones/retiradas | Maquetación basada en la referencia y lista de diferencias pendientes |
 | Copias, claves y restauración comprobada | Titular/operación con desarrollo | Preparación operativa, piloto con datos reales y recuperación | Verificación técnica local con fixtures, sin afirmar recuperabilidad de Kroma |
 
-DOCUMENT_UPLOADS_ENABLED permanece false. No se adquieren servicios, cambian motores/hosting, usan datos privados reales ni despliega por seguir este orden. Conservar compra actual significa mantener su operación real y sus destinos verificados, no implementar cobros propios ni copiar identidades comerciales al SaaS.
+DOCUMENT_UPLOADS_ENABLED permanece false. No se adquieren servicios, cambian motores/hosting, usan datos privados reales ni despliega por seguir este orden. Por ADR 0003 no se conserva ni integra la compra actual en la réplica; no se copian identidades comerciales ni se modifica el sistema de producción.
 
 ### 12.4. Regla de seguimiento
 

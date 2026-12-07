@@ -18,6 +18,8 @@ class DocumentSharingMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Reconstruct the pre-C1 baseline before exercising this historical upgrade.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
     }
 
@@ -42,7 +44,7 @@ class DocumentSharingMigrationTest extends TestCase
         DB::table('role_permissions')->where('permission_id', $permission->id)->delete();
         $permission->delete();
         $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
-        $this->artisan('migrate')->assertSuccessful();
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_11_22_000001_add_document_resource_access.php'])->assertSuccessful();
         $this->assertSame($before, DB::table('audit_events')->where('actor_type', 'user')->orderBy('id')->get()->toJson());
         $permission = Permission::query()->where('code', 'documents.share')->sole();
         $this->assertSame(1, DB::table('role_permissions')->where('permission_id', $permission->id)->count());
@@ -66,7 +68,7 @@ class DocumentSharingMigrationTest extends TestCase
         $this->assertFalse(Schema::hasTable('resource_grants'));
         $this->assertFalse(Schema::hasTable('resource_invitations'));
         $this->assertTrue(Schema::hasTable('document_versions'));
-        $this->artisan('migrate')->assertSuccessful();
+        $this->artisan('migrate', ['--path' => 'database/migrations/2026_11_22_000001_add_document_resource_access.php'])->assertSuccessful();
         $this->assertTrue(Schema::hasTable('resource_grants'));
     }
 }

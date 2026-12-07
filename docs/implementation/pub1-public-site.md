@@ -1,5 +1,7 @@
 # PUB1 — Paquete de implementación del sitio público
 
+**Estado actualizado por instrucción del titular (29 de noviembre):** PR #16 integrado en main b8257d3; presentación visual aceptada para esta etapa. [ADR 0003](../adr/0003-public-visual-scope-and-core-priority.md) retira conservar/integrar la compra y difiere PUB2/PUB3/publicación. El siguiente trabajo es C1. Las descripciones siguientes conservan la evidencia histórica del alcance y checks originales.
+
 Estado: en implementación. PUB1.1–PUB1.3 integrados mediante PRs #14/#15; PUB1.4 y revisión PUB1.5 preparados localmente para el PR #16, pendientes de integración. Actualización: 29 de noviembre de 2026, America/Bogota. Las capturas fechadas 22 de noviembre UTC conservan su zona original.
 
 Este documento concreta PUB1 del [plan](../implementation-plan.md), conforme al [ADR 0002](../adr/0002-public-institutional-site.md) y a las [50 capturas de referencia](../references/ascaniopub/README.md). El titular eligió reproducir las páginas de productos y conservar la compra actual. Este documento separa el paquete completo de su primera entrega de código; no autoriza publicación.

@@ -3,6 +3,8 @@
 Fecha: 22 de noviembre de 2026 UTC.
 Estado: adoptado por instrucción directa del titular; PUB1 en ejecución (portada/servicios/guía integrados, contacto/comercio/legales locales), cierre de PUB1 y publicación pendientes.
 
+**Revisión vigente:** [ADR 0003](0003-public-visual-scope-and-core-priority.md) sustituye la conservación de compra y la prioridad PUB2/PUB3 antes de C1. El resto de este ADR se conserva como decisión histórica y referencia de marca/privacidad.
+
 ## Contexto
 
 El titular pidió incorporar al proyecto una réplica del sitio público actual [ascaniopub.com](https://ascaniopub.com/), visitarlo, tomar imágenes de referencia y actualizar el plan. La decisión anterior aplazaba las webs públicas y no contemplaba esta fachada institucional. G1, preparado en [PR #12](https://github.com/san7imo/ascanio-plataform/pull/12), resuelve acceso privado de destinatarios a versiones exactas; ese recorrido tiene otra finalidad.

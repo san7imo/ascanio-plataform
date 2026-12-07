@@ -61,14 +61,16 @@ class PublicCommercePagesTest extends TestCase
 
             $this->get('/product/'.$slug.'?'.$query)->assertOk()->assertInertia(fn (Assert $page) => $page
                 ->component('public/Product')
-                ->where('product.purchaseUrl', 'https://ascaniopub.com/product/'.$slug.'/')
+                ->missing('product.purchaseUrl')
                 ->has('product.fields', $fields)
                 ->missing('cart')
                 ->missing('order'));
         }
 
+        $this->get('/shop')->assertInertia(fn (Assert $page) => $page->missing('products.0.purchaseUrl')->missing('products.1.purchaseUrl')->missing('products.2.purchaseUrl'));
         $this->get('/product/smart-url')->assertInertia(fn (Assert $page) => $page->where('product.price', null));
         $this->get('/product/not-allowed')->assertNotFound();
+        $this->get('/desarrollo-web')->assertInertia(fn (Assert $page) => $page->missing('service.plans.0.href')->missing('service.plans.1.href')->missing('service.plans.2.href'));
         Http::assertNothingSent();
     }
 

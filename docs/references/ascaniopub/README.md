@@ -1,5 +1,7 @@
 # Referencia del sitio público de Ascanio
 
+**Alcance vigente:** [ADR 0003](../../adr/0003-public-visual-scope-and-core-priority.md) cambia la decisión comercial: únicamente réplica visual; no conservar ni integrar compra. Las capturas, URLs y mediciones siguientes son evidencia histórica y no requisitos comerciales actuales. La presentación está aceptada para retomar C1; producción intacta.
+
 Fuente: [ascaniopub.com](https://ascaniopub.com/). Inspección de lectura y capturas reales del 22 de noviembre de 2026 UTC. Base documental: main 06f3c34; G1 está preparado en PR #12. Solicitud: replicar el sitio institucional, incluidas las páginas de productos, **conservando la compra actual**, según la elección expresa del titular.
 
 Se visitaron 21 rutas en Chrome con viewports 1440×1000 y 390×844, DPR 1: 42 capturas de página completa y ocho estados adicionales, 50 imágenes en total. No son mockups, imágenes generadas ni una implementación del sitio nuevo. Checkout vacío termina en carrito; home-page-4 termina en portada. No se inició sesión, envió contacto/presupuesto, buscó un dominio, añadió productos al carrito ni realizó una compra. Una respuesta 200 y una captura no prueban envío, pago o funcionamiento del proveedor.
