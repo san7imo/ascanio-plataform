@@ -148,7 +148,9 @@ La entrega no cierra P2/O0/O1 ni autoriza Rights o una publicación en producci�
   aprobados previamente, más dos casos nuevos de MFA/entrega de releases.
 - `composer run ci:check`: Pint, lint, formato, tipos, tooling, suite y auditorías
   Composer/npm. Auditorías sin avisos; sin nuevas dependencias ni lockfiles.
-- `php8.4 vendor/bin/pint --test`: aprobado en todos los archivos.
+- `php8.4 vendor/bin/pint --test`: aprobado. Tras corregir el espacio señalado
+  por CI en ReleaseMigrationTest, se comprobó además una lista explícita de
+  241 archivos PHP versionados con un archivo de caché nuevo: aprobado.
 - `PHP_BINARY=php8.4 npm run build`: aprobado; tipos y frontend comprobados.
 - Ocho vistas Chrome y tres muestras de viewport inspeccionadas, con el límite
   tipográfico descrito. Hashes, enlaces/fences Markdown y git diff --check revisados.
