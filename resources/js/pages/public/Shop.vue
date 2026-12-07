@@ -2,7 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { currentSite, publicHref } from '@/lib/public-site';
+import { publicHref } from '@/lib/public-site';
 import { home } from '@/routes';
 import type { PublicProductContent } from '@/types/public-site';
 
@@ -30,7 +30,7 @@ const products = computed(() => {
     <Head title="Shop"
         ><meta
             name="description"
-            content="Distribución VEVO, sincronización y Smart URL. Consulta las fichas y continúa la compra en la tienda actual."
+            content="Distribución VEVO, sincronización y Smart URL. Presentación visual de los servicios."
     /></Head>
     <PublicLayout :can-register="canRegister">
         <section class="public-shop" aria-labelledby="shop-title">
@@ -81,19 +81,10 @@ const products = computed(() => {
                         >
                     </article>
                 </div>
-                <nav
-                    class="public-commerce-links"
-                    aria-label="Servicios de la tienda actual"
-                >
-                    <a :href="currentSite + '/shop/'"
-                        >Comprar en la tienda actual</a
-                    >
-                    <a :href="currentSite + '/cart/'">Carrito actual</a>
-                    <a :href="currentSite + '/my-account/'">Cuenta comercial</a>
-                    <a :href="currentSite + '/request-quote/'"
-                        >Solicitar presupuesto</a
-                    >
-                </nav>
+                <p class="public-channel-note">
+                    Presentación visual. No se realizan compras ni pedidos en
+                    esta plataforma.
+                </p>
             </div>
         </section>
     </PublicLayout>

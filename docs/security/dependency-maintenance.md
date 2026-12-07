@@ -102,3 +102,48 @@ restablecer la conectividad se completó la instalación y las auditorías direc
 Composer/npm informaron cero avisos. Los errores de consulta siguen fallando
 CI; no se cambiaron sus políticas. La revisión funcional y sus límites se
 registran en [PUB1.5](../implementation/pub1-review.md).
+
+## Revisión del 7 de diciembre de 2026
+
+Al retomar C1 se revalidaron los lockfiles: Composer informó 31 avisos en tres
+paquetes (18 de Laravel, uno de CBOR y doce de PKI). npm identificó dos paquetes
+vulnerables directos de tooling, con propagación a sus dependientes. Se consultaron
+avisos del proveedor, requisitos y resolución antes de instalar; no se silencian
+avisos bajos ni dependencias de desarrollo.
+
+| Paquete | Lock anterior | Lock corregido |
+|---|---|---|
+| laravel/framework | 12.71.0 | 12.74.0 |
+| spomky-labs/cbor-php | 3.4.2 | 3.4.3 |
+| spomky-labs/pki-framework | 1.6.3 | 1.6.4 |
+| cross-spawn | 7.0.6 | 7.1.2 |
+| minimatch, override acotado a typescript-estree | 11.0.1 | 11.0.10 |
+
+Se mantiene Laravel 12 y PHP mínimo 8.3; la versión corregida de Laravel admite
+PHP ^8.2 y su resolución mínima no agrega ni elimina paquetes. No cambia
+composer.json. cross-spawn 7.1.2 admite Node >=8 y minimatch 11.0.10 Node 20 o
+>=22; Node 22.17.0 satisface ambos. Solo cambian esas cinco versiones en los
+lockfiles. Vue, Vite, TypeScript y el resto del framework de frontend permanecen
+fijados. El override sigue siendo fuera del rango transitivo upstream y se
+verifica mediante la prueba real de projectService, lint, tipos y build.
+
+Fuentes primarias consultadas: [Laravel 12.74.0](https://github.com/laravel/framework/releases/tag/v12.74.0),
+[validación numérica de Laravel](https://github.com/laravel/framework/security/advisories/GHSA-c25c-x5r7-2v5m),
+[CBOR](https://github.com/Spomky-Labs/cbor-php/security/advisories/GHSA-38w6-mw8w-m6fx),
+[PKI](https://github.com/Spomky-Labs/pki-framework/security/advisories/GHSA-xmjr-hx87-4x33),
+[cross-spawn](https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.1) y
+[caché de minimatch](https://github.com/isaacs/minimatch/security/advisories/GHSA-3924-r96c-gp9w).
+La primera candidata minimatch 11.0.8 corrigió los avisos altos, pero su auditoría
+reveló el aviso de caché de severidad baja aplicable a 11.0.6–11.0.9. Se usa
+11.0.10 para cubrirlo también. La resolución final se comprueba con auditoría,
+sin excepciones. Estos resultados no prueban explotación previa ni la seguridad
+futura de un lockfile; la revalidación sigue siendo parte de CI.
+
+
+Con las cinco versiones finales, `composer run ci:check` y build se ejecutaron
+el 7 de diciembre con PHP 8.4: 221 pruebas / 3759 aserciones, Pint, lint, formato,
+tipos y tooling aprobados; auditorías Composer/npm sin avisos, sin excepciones.
+Composer validate --strict y check-platform-reqs también aprobaron. PHP 8.3 se
+verifica en CI. Las comprobaciones funcionales cubren aislamiento, revocación,
+MFA y el nuevo recurso Work sin inferir que toda función vulnerable tuviera
+exposición real. No hay cambios de producción ni requisitos de hosting nuevos.

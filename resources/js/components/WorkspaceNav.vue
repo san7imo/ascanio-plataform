@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { index as documents } from '@/routes/documents';
 import { index as parties } from '@/routes/parties';
+import { index as works } from '@/routes/works';
 import { index, invitations, members, roles, show } from '@/routes/workspaces';
 import type { Workspace } from '@/types/workspace';
 
@@ -13,6 +14,12 @@ defineProps<{ workspace: Workspace }>();
         <Link :href="index()" class="underline">Cambiar de espacio</Link>
         <Link :href="show(workspace.id)" class="underline"
             >Resumen y ajustes</Link
+        >
+        <Link
+            v-if="workspace.can_view_works"
+            :href="works(workspace.id)"
+            class="underline"
+            >Obras</Link
         >
         <Link
             v-if="workspace.can_view_documents"

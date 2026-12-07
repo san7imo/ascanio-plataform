@@ -1,0 +1,23 @@
+[
+  {
+    "file": "work-create-mobile.jpg",
+    "date": "2026-12-07",
+    "scope": "viewport",
+    "sha256": "137cde43e1310dff45a2f01b75900768368ef0b52d8c2a5a95925e133c7adbaa",
+    "bytes": 35904
+  },
+  {
+    "file": "work-show-desktop.jpg",
+    "date": "2026-12-07",
+    "scope": "viewport",
+    "sha256": "246e74eea43d940436fbc13f5c25f7a9dd79b637858eb6f9cee4b3754c9153e3",
+    "bytes": 77861
+  },
+  {
+    "file": "work-index-mobile.jpg",
+    "date": "2026-12-07",
+    "scope": "viewport",
+    "sha256": "b1c167fa9feaeef77402936e4147e12b438170a3ec9bec17593ea7e8215c130f",
+    "bytes": 36127
+  }
+]

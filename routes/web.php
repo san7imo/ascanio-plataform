@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Catalog\SharedWorkController;
+use App\Http\Controllers\Catalog\WorkController;
+use App\Http\Controllers\Catalog\WorkSharingController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Documents\DocumentSharingController;
 use App\Http\Controllers\Documents\SharedDocumentController;
@@ -60,6 +63,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::get('resource-invitations/review/current', [ResourceInvitationClaimController::class, 'review'])->name('resource-invitations.review');
         Route::post('resource-invitations/accept/current', [ResourceInvitationClaimController::class, 'accept'])->middleware('throttle:10,1')->name('resource-invitations.accept');
+        Route::get('shared-works', [SharedWorkController::class, 'index'])->name('shared-works.index');
+        Route::get('shared-works/{grant}', [SharedWorkController::class, 'show'])->whereUuid('grant')->name('shared-works.show');
         Route::get('shared-documents', [SharedDocumentController::class, 'index'])->name('shared-documents.index');
         Route::get('shared-documents/{grant}', [SharedDocumentController::class, 'show'])->whereUuid('grant')->name('shared-documents.show');
         Route::get('shared-documents/{grant}/download', [SharedDocumentController::class, 'download'])->whereUuid('grant')->middleware('throttle:30,1')->name('shared-documents.download');
@@ -71,6 +76,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('workspaces', [WorkspaceController::class, 'store'])->middleware('throttle:10,1')->name('workspaces.store');
 
     Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware(ResolveWorkspace::class)->group(function () {
+        Route::middleware('cache.headers:private;no_store')->group(function () {
+            Route::get('works', [WorkController::class, 'index'])->name('works.index');
+            Route::get('works/create', [WorkController::class, 'create'])->name('works.create');
+            Route::post('works', [WorkController::class, 'store'])->middleware('throttle:30,1')->name('works.store');
+            Route::get('works/{work}', [WorkController::class, 'show'])->whereUuid('work')->name('works.show');
+            Route::get('works/{work}/edit', [WorkController::class, 'edit'])->whereUuid('work')->name('works.edit');
+            Route::patch('works/{work}', [WorkController::class, 'update'])->whereUuid('work')->middleware('throttle:30,1')->name('works.update');
+            Route::get('works/{work}/sharing', [WorkSharingController::class, 'index'])->whereUuid('work')->name('works.sharing.index');
+            Route::post('works/{work}/invitations', [WorkSharingController::class, 'store'])->whereUuid('work')->middleware('throttle:workspace-governance')->name('works.sharing.store');
+            Route::delete('works/{work}/invitations/{invitation}', [WorkSharingController::class, 'revoke'])->whereUuid(['work', 'invitation'])->middleware('throttle:workspace-governance')->name('works.sharing.revoke');
+            Route::post('works/{work}/invitations/{invitation}/resend', [WorkSharingController::class, 'resend'])->whereUuid(['work', 'invitation'])->middleware('throttle:workspace-governance')->name('works.sharing.resend');
+        });
         Route::get('/', [WorkspaceController::class, 'show'])->name('workspaces.show');
         Route::post('select', [WorkspaceController::class, 'select'])->name('workspaces.select');
         Route::patch('/', [WorkspaceController::class, 'update'])->middleware('throttle:30,1')->name('workspaces.update');

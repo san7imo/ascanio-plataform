@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { index as sharedDocuments } from '@/routes/shared-documents';
+import { index as sharedWorks } from '@/routes/shared-works';
 import { index as workspaces } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
 
@@ -29,6 +30,7 @@ const mainNavItems: NavItem[] = [
         href: sharedDocuments(),
         icon: Building2,
     },
+    { title: 'Obras compartidas', href: sharedWorks(), icon: Building2 },
     { title: 'Mis espacios', href: workspaces(), icon: Building2 },
 ];
 </script>

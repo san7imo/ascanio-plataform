@@ -18,7 +18,16 @@ class PublicSiteController extends Controller
         $services = json_decode(file_get_contents(resource_path('content/public-site/services.json')), true, flags: JSON_THROW_ON_ERROR);
         abort_unless(array_key_exists($service, $services), 404);
 
-        return $this->page('public/Service', ['service' => $services[$service]]);
+        $content = $services[$service];
+        if (isset($content['plans'])) {
+            $content['plans'] = array_map(static function (array $plan): array {
+                unset($plan['href']);
+
+                return $plan;
+            }, $content['plans']);
+        }
+
+        return $this->page('public/Service', ['service' => $content]);
     }
 
     public function guide(): Response
@@ -35,12 +44,12 @@ class PublicSiteController extends Controller
 
     public function shop(): Response
     {
-        return $this->page('public/Shop', ['products' => array_values($this->content('products'))]);
+        return $this->page('public/Shop', ['products' => array_values($this->products())]);
     }
 
     public function product(string $product): Response
     {
-        $products = $this->content('products');
+        $products = $this->products();
         abort_unless(array_key_exists($product, $products), 404);
 
         return $this->page('public/Product', ['product' => $products[$product]]);
@@ -52,6 +61,15 @@ class PublicSiteController extends Controller
         abort_unless(array_key_exists($legal, $pages), 404);
 
         return $this->page('public/Legal', ['legal' => $pages[$legal]]);
+    }
+
+    private function products(): array
+    {
+        return array_map(static function (array $product): array {
+            unset($product['purchaseUrl']);
+
+            return $product;
+        }, $this->content('products'));
     }
 
     /** @return array<string, mixed> */

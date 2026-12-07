@@ -3,11 +3,13 @@
 namespace Tests\Feature\Workspaces;
 
 use App\Models\User;
+use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\IdentityAccess\Actions\AcceptResourceInvitation;
 use App\Modules\IdentityAccess\Actions\CreateTeamInvitation;
 use App\Modules\IdentityAccess\Actions\SaveRole;
 use App\Modules\IdentityAccess\Actions\ShareDocumentVersion;
+use App\Modules\IdentityAccess\Actions\ShareWork;
 use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use Illuminate\Database\QueryException;
@@ -47,10 +49,10 @@ class GovernanceRuntimeRoleTest extends TestCase
             }
             $migration->unprepared("GRANT CONNECT ON DATABASE ascanio_test TO {$role}; GRANT USAGE ON SCHEMA public TO {$role}");
             // Current application tables, not a grant on all future business data.
-            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents';
+            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
-            $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -107,9 +109,20 @@ class GovernanceRuntimeRoleTest extends TestCase
             app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
             app(ShareDocumentVersion::class)->manage($actor, $tenant, $version->document_id, $invitation->id, false);
             $this->get(route('shared-documents.download', $grant))->assertNotFound();
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
+            $work = app(SaveWork::class)->execute($actor, $tenant, null, ['title' => 'Runtime composition', 'alternate_titles' => [], 'contributors' => [['tenant_party_id' => $party->id, 'role_code' => 'composer']]]);
+            $proof = $this->proofFor($actor);
+            $workInvite = app(ShareWork::class)->invite($actor, $tenant, $work->id, $recipient->email, 'credits', 7, $proof);
+            $workGrant = app(AcceptResourceInvitation::class)->execute($recipient, ['id' => $workInvite->id, 'hash' => $workInvite->token_hash, 'until' => time() + 3600]);
+            $this->actingAs($recipient)->get(route('shared-works.show', $workGrant))->assertOk();
+            $this->assertDatabaseCount('work_revisions', 1);
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                "UPDATE work_revisions SET snapshot = '{}'", 'DELETE FROM work_revisions', 'TRUNCATE work_revisions',
+                'ALTER TABLE work_revisions DISABLE TRIGGER work_revision_immutable',
+                "UPDATE contributor_roles SET name = 'Forged'",
+
                 "UPDATE resource_grants SET projection = 'metadata'",
                 "UPDATE resource_invitations SET recipient_email = 'forged@example.invalid'",
                 'DELETE FROM resource_grants',

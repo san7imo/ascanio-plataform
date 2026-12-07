@@ -31,7 +31,6 @@ export interface PublicServiceContent extends PublicHeroContent {
         price: string;
         period: string;
         features: string[];
-        href: string;
         footer: string;
     }[];
 }
@@ -54,7 +53,6 @@ export interface PublicProductContent {
     key: string;
     title: string;
     path: string;
-    purchaseUrl: string;
     price: string | null;
     category: string;
     image: PublicImage;

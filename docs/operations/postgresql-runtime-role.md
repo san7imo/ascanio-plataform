@@ -1,6 +1,6 @@
 # PostgreSQL: separación entre migración y runtime
 
-Alcance: procedimiento de referencia para una futura configuración autorizada en una base exclusiva de Ascanio. No se ejecutó en Kroma ni se confirmó allí disponibilidad de roles, PostgreSQL o permisos DDL. F2, P1, D1 y G1 lo verifican con un LOGIN efímero en ascanio_test; el usuario propietario del entorno local/CI no pasa a ser una cuenta de producción.
+Alcance: procedimiento de referencia para una futura configuración autorizada en una base exclusiva de Ascanio. No se ejecutó en Kroma ni se confirmó allí disponibilidad de roles, PostgreSQL o permisos DDL. F2, P1, D1, G1 y C1 lo verifican con un LOGIN efímero en ascanio_test; el usuario propietario del entorno local/CI no pasa a ser una cuenta de producción.
 
 La cuenta migradora ejecuta DDL y es dueña de tablas/funciones, o tiene la facultad de un rol propietario separado. La cuenta runtime de web/workers no posee objetos, no es miembro de ese rol, no puede crear roles/bases ni tiene superuser/BYPASSRLS. NOINHERIT por sí solo no basta: también hay que comprobar que no pueda hacer SET ROLE al propietario. Esta configuración no incorpora RLS ni reemplaza las policies de aplicación.
 
@@ -26,18 +26,19 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     parties, persons, organizations, tenants, tenant_memberships,
     roles, role_permissions, membership_roles,
     team_invitations, team_invitation_roles,
-    tenant_parties, party_identifiers, tenant_party_business_types, documents
+    tenant_parties, party_identifiers, tenant_party_business_types, documents,
+    works, work_contributors
 TO ascanio_runtime;
 GRANT USAGE, SELECT ON SEQUENCE jobs_id_seq, failed_jobs_id_seq
 TO ascanio_runtime;
 
 -- Catálogo preparado por migraciones. Runtime no lo modifica.
-GRANT SELECT ON permissions, business_types TO ascanio_runtime;
+GRANT SELECT ON permissions, business_types, contributor_roles TO ascanio_runtime;
 
 -- Revisiones privadas: insertar y consultar; nunca reescribir ni eliminar.
-REVOKE ALL ON tenant_party_revisions FROM PUBLIC;
-REVOKE ALL ON tenant_party_revisions FROM ascanio_runtime;
-GRANT SELECT, INSERT ON tenant_party_revisions TO ascanio_runtime;
+REVOKE ALL ON tenant_party_revisions, work_revisions FROM PUBLIC;
+REVOKE ALL ON tenant_party_revisions, work_revisions FROM ascanio_runtime;
+GRANT SELECT, INSERT ON tenant_party_revisions, work_revisions TO ascanio_runtime;
 
 -- Payload de versión inmutable; solo se actualiza el workflow de escaneo.
 REVOKE ALL ON document_versions FROM PUBLIC;
@@ -48,7 +49,7 @@ GRANT UPDATE
      source_access_version, failure_code, scanned_at, updated_at)
 ON document_versions TO ascanio_runtime;
 
--- G1: objetivo/procedencia inmutables; solo workflow y revocación.
+-- G1/C1: objetivos DocumentVersion/Work y procedencia inmutables; solo workflow y revocación.
 REVOKE ALL ON resource_invitations, resource_grants FROM PUBLIC;
 REVOKE ALL ON resource_invitations, resource_grants FROM ascanio_runtime;
 GRANT SELECT, INSERT ON resource_invitations, resource_grants TO ascanio_runtime;

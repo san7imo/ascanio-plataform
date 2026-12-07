@@ -7,7 +7,7 @@ use App\Modules\IdentityAccess\Actions\RecordAudit;
 use App\Modules\IdentityAccess\Mail\ResourceInvitationMail;
 use App\Modules\IdentityAccess\Models\ResourceInvitation;
 use App\Modules\IdentityAccess\Models\Tenant;
-use App\Modules\IdentityAccess\Queries\DocumentSharingAuthority;
+use App\Modules\IdentityAccess\Queries\ResourceSharingAuthority;
 use App\Modules\IdentityAccess\TenantContext;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,7 +35,7 @@ class SendResourceInvitation implements ShouldBeEncrypted, ShouldQueue
         return 'tenant:'.$this->tenantId.':resource-invitation:'.$this->invitationId;
     }
 
-    public function handle(TenantContext $context, DocumentSharingAuthority $authority, RecordAudit $audit): void
+    public function handle(TenantContext $context, ResourceSharingAuthority $authority, RecordAudit $audit): void
     {
         $context->clear();
         try {
@@ -59,7 +59,7 @@ class SendResourceInvitation implements ShouldBeEncrypted, ShouldQueue
                     return;
                 }
                 $url = url('/resource-invitations/'.$invitation->id).'#token='.$this->token;
-                Mail::to($invitation->recipient_email)->send(new ResourceInvitationMail($tenant->name, $url, $invitation->expires_at->toIso8601String()));
+                Mail::to($invitation->recipient_email)->send(new ResourceInvitationMail($tenant->name, $url, $invitation->expires_at->toIso8601String(), $invitation->purpose === 'work_access'));
                 $state = $transport === 'array' ? 'simulated' : 'sent';
                 $invitation->update(['delivery_status' => $state, 'delivery_attempts' => $invitation->delivery_attempts + 1, 'last_attempt_at' => now(), 'delivered_at' => now(), 'failure_code' => null]);
                 $audit->execute($actor, $tenant, 'resource_invitation.notification_'.$state, 'resource_invitation', $invitation->id, ['delivery_version' => $this->version]);

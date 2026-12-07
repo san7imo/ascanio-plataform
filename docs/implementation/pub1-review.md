@@ -1,5 +1,7 @@
 # PUB1.5 — Revisión conjunta de la réplica pública
 
+**Estado actualizado por instrucción del titular (29 de noviembre):** PR #16 integrado en main b8257d3; presentación visual aceptada para esta etapa. [ADR 0003](../adr/0003-public-visual-scope-and-core-priority.md) retira conservar/integrar la compra y difiere PUB2/PUB3/publicación. El siguiente trabajo es C1. Las descripciones siguientes conservan la evidencia histórica del alcance y checks originales.
+
 Revisión: 29 de noviembre de 2026, America/Bogota. Preparada localmente sobre
 PUB1.4, head de PR #16 `7706d7c`, base integrada `cf8944e`. Esta entrega amplía
 la revisión del PR #16; no equivale a integración en main, aprobación editorial

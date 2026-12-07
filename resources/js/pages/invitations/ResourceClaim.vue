@@ -32,7 +32,7 @@ onMounted(() => {
 <template>
     <Head title="Abrir invitación" />
     <AuthLayout
-        title="Invitación a un documento"
+        title="Invitación a un recurso"
         description="Comprobaremos el enlace antes de pedirte iniciar sesión o crear una cuenta."
     >
         <p v-if="form.processing" role="status">Comprobando invitación…</p>

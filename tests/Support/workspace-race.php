@@ -2,6 +2,7 @@
 
 // Subprocess harness for synthetic PostgreSQL races. Never read a real database.
 use App\Models\User;
+use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\Documents\Models\DocumentVersion;
 use App\Modules\IdentityAccess\Actions\AcceptResourceInvitation;
@@ -72,6 +73,12 @@ try {
             'expected_version' => $operation === 'append-document' ? 1 : null,
         ], UploadedFile::fake()->createWithContent('race.txt', str_repeat('x', 60)));
         echo json_encode(['result' => 'ok', 'id' => $version->id]);
+    } elseif ($operation === 'edit-work') {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $credits = DB::table('work_contributors as c')->join('contributor_roles as r', 'r.id', '=', 'c.contributor_role_id')->where('c.tenant_id', $targetId)->where('c.work_id', $value)->orderBy('c.position')->get(['c.tenant_party_id', 'c.credited_name', 'r.code as role_code'])->map(fn ($c) => (array) $c)->all();
+        $work = $app->make(SaveWork::class)->execute($user, $tenant, $value, ['title' => 'Edición de obra concurrente '.$worker, 'alternate_titles' => [], 'contributors' => $credits, 'version' => 1]);
+        echo json_encode(['result' => 'ok', 'id' => $work->id]);
     } elseif ($operation === 'edit-party') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
