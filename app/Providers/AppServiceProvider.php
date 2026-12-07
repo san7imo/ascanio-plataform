@@ -21,7 +21,10 @@ use App\Modules\IdentityAccess\Models\Tenant;
 use App\Modules\IdentityAccess\Policies\ResourceGrantPolicy;
 use App\Modules\IdentityAccess\Policies\TenantPolicy;
 use App\Modules\IdentityAccess\TenantContext;
+use App\Modules\Parties\Models\PartyAffiliation;
+use App\Modules\Parties\Models\PartyRelationship;
 use App\Modules\Parties\Models\TenantParty;
+use App\Modules\Parties\Policies\PartyConnectionPolicy;
 use App\Modules\Parties\Policies\TenantPartyPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -68,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ResourceGrant::class, ResourceGrantPolicy::class);
         Gate::policy(Document::class, DocumentPolicy::class);
         Gate::policy(TenantParty::class, TenantPartyPolicy::class);
+        Gate::policy(PartyRelationship::class, PartyConnectionPolicy::class);
+        Gate::policy(PartyAffiliation::class, PartyConnectionPolicy::class);
         RateLimiter::for('workspace-governance', fn (Request $request) => Limit::perMinute(10)->by('governance:'.$request->user()->id));
     }
 

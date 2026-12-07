@@ -1,6 +1,6 @@
 # C3 — Releases y ocurrencias ordenadas
 
-Estado: implementado localmente, pendiente de revisión/integración, 7 de diciembre de 2026 (America/Bogota).
+Estado al 7 de diciembre de 2026 (America/Bogota): integrado mediante [PR #19](https://github.com/san7imo/ascanio-plataform/pull/19), main a087f7f, con CI PHP 8.3/8.4 y auditoría aprobados antes del merge. Este documento conserva el corte funcional de C3; [P2](p2-representation-affiliations.md) tiene entrega separada.
 Base: main a6d82f2, C2 integrado mediante PR #18 con CI PHP 8.3/8.4 aprobado.
 
 ## Alcance y aceptación
@@ -155,6 +155,6 @@ La entrega no cierra P2/O0/O1 ni autoriza Rights o una publicación en producci�
 - Ocho vistas Chrome y tres muestras de viewport inspeccionadas, con el límite
   tipográfico descrito. Hashes, enlaces/fences Markdown y git diff --check revisados.
 
-PHP 8.3 corresponde a la matriz remota del PR; no se ejecutó localmente. C3 queda
-pendiente de revisión/integración. Después sigue P2 (representación, afiliaciones
+PHP 8.3 se comprobó en la matriz remota del PR, no localmente. C3 está integrado.
+Después sigue P2 (representación, afiliaciones
 y evidencia tipada), sin implementar aún Rights, firma o CWR.

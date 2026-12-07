@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear relación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear relación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/01a252e4-789f-71ff-9294-b7e98c616ddd/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar relación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/01a252e4-789f-71ff-9294-b7e98c616ddd",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Organización de demostración P2 → Compositora de demostración C1"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/01a252e4-789f-71ff-9294-b7e98c616ddd",
+      "width": 390,
+      "overflow": false,
+      "h1": "Organización de demostración P2 → Compositora de demostración C1"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear afiliación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear afiliación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/01a252e4-8682-71c8-ae61-21c3150dbc8e/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar afiliación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/01a252e4-8682-71c8-ae61-21c3150dbc8e",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Compositora de demostración C1 → Organización de demostración P2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/01a252e4-8682-71c8-ae61-21c3150dbc8e",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compositora de demostración C1 → Organización de demostración P2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships",
+      "width": 390,
+      "overflow": false,
+      "h1": "Relaciones"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations",
+      "width": 390,
+      "overflow": false,
+      "h1": "Afiliaciones"
+    }
+  ],
+  "interactions": [
+    "private-relationship-created-with-typed-work-scope-and-declared-authority",
+    "relationship-edited-with-preserved-scope-and-two-revisions",
+    "keyboard-history-opened",
+    "local-organization-reused-without-global-identity-claim",
+    "affiliation-created-and-edited-with-reference-leading-zeroes-and-optional-dates",
+    "private-scoped-searches-empty-results",
+    "public-root-excludes-private-party-props"
+  ],
+  "passed": true,
+  "organizationPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/parties/01a252e4-7281-7369-9c3e-839a62929a48",
+  "relationshipPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-relationships/01a252e4-789f-71ff-9294-b7e98c616ddd",
+  "affiliationPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/party-affiliations/01a252e4-8682-71c8-ae61-21c3150dbc8e",
+  "jsExceptions": []
+}

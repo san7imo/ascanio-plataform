@@ -21,7 +21,9 @@ use App\Modules\IdentityAccess\Models\ResourceInvitation;
 use App\Modules\IdentityAccess\Models\TeamInvitation;
 use App\Modules\IdentityAccess\Models\Tenant;
 use App\Modules\IdentityAccess\TenantContext;
+use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
+use App\Modules\Parties\Data\ConnectionKind;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
@@ -91,6 +93,15 @@ try {
         $tracks = DB::table('release_recordings')->where('tenant_id', $targetId)->where('release_id', $value)->get(['id', 'recording_id', 'disc_number', 'position'])->map(fn ($t) => ['id' => $t->id, 'recording_id' => $t->recording_id, 'disc_number' => 2, 'position' => 1])->all();
         $release = $app->make(SaveRelease::class)->execute($user, $tenant, $value, ['title' => 'Release concurrente '.$worker, 'version' => 1, 'tracks' => $tracks]);
         echo json_encode(['result' => 'ok', 'id' => $release->id]);
+    } elseif (in_array($operation, ['edit-relationship', 'edit-affiliation'], true)) {
+        $kind = $operation === 'edit-relationship' ? ConnectionKind::Relationship : ConnectionKind::Affiliation;
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $model = $kind->model();
+        $record = $model::query()->where('tenant_id', $targetId)->findOrFail($value);
+        $fields = $kind === ConnectionKind::Relationship ? ['representative_id', 'represented_id', 'relationship_type'] : ['tenant_party_id', 'organization_id', 'affiliation_type'];
+        $result = $app->make(SavePartyConnection::class)->execute($user, $tenant, $kind, $value, [...$record->only($fields), 'version' => 1, 'source_note' => 'Edición concurrente '.$worker]);
+        echo json_encode(['result' => 'ok', 'id' => $result->id]);
     } elseif ($operation === 'edit-work') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());

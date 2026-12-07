@@ -16,7 +16,9 @@ use App\Modules\IdentityAccess\Models\Role;
 use App\Modules\IdentityAccess\Models\TeamInvitation;
 use App\Modules\IdentityAccess\Queries\DocumentGrantAccess;
 use App\Modules\IdentityAccess\TenantContext;
+use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
+use App\Modules\Parties\Data\ConnectionKind;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -156,6 +158,28 @@ class WorkspaceConcurrencyTest extends TestCase
         $this->assertSame('Race source', $track->recording_title);
     }
 
+    public function test_concurrent_party_connections_have_one_winner_and_immutable_revision_per_version(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->workspaceFor($owner);
+        $editor = User::factory()->create();
+        $this->memberFor($tenant, $editor, ['tenant.view', 'parties.view', 'parties.view_private', 'parties.relationship.view', 'parties.relationship.update', 'parties.affiliation.view', 'parties.affiliation.update']);
+        app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
+        $person = app(SaveTenantParty::class)->execute($owner, $tenant, null, ['kind' => 'person', 'display_name' => 'Race person', 'identifiers' => [], 'business_type_codes' => []]);
+        $org = app(SaveTenantParty::class)->execute($owner, $tenant, null, ['kind' => 'organization', 'display_name' => 'Race organization', 'identifiers' => [], 'business_type_codes' => []]);
+        foreach (ConnectionKind::cases() as $kind) {
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
+            $values = $kind === ConnectionKind::Relationship ? ['representative_id' => $org->id, 'represented_id' => $person->id, 'relationship_type' => 'management', 'scope_kind' => 'party'] : ['tenant_party_id' => $person->id, 'organization_id' => $org->id, 'affiliation_type' => 'publisher'];
+            $record = app(SavePartyConnection::class)->execute($owner, $tenant, $kind, null, $values);
+            $results = $this->race([['edit-'.$kind->value, $owner->id, $tenant->id, $record->id], ['edit-'.$kind->value, $editor->id, $tenant->id, $record->id]]);
+            $outcomes = array_column($results, 'result');
+            sort($outcomes);
+            $this->assertSame(['denied', 'ok'], $outcomes);
+            $this->assertSame(2, $record->fresh()->version);
+            $this->assertSame(2, DB::table($kind->revisions())->count());
+        }
+    }
+
     public function test_concurrent_work_edits_keep_one_success_and_one_stale_rejection(): void
     {
         $owner = User::factory()->create();
@@ -226,7 +250,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 9])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 10])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

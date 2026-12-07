@@ -9,6 +9,7 @@ use App\Http\Controllers\Catalog\WorkSharingController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Documents\DocumentSharingController;
 use App\Http\Controllers\Documents\SharedDocumentController;
+use App\Http\Controllers\Parties\PartyConnectionController;
 use App\Http\Controllers\Parties\TenantPartyController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\ResourceInvitationClaimController;
@@ -84,6 +85,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware(ResolveWorkspace::class)->group(function () {
         Route::middleware('cache.headers:private;no_store')->group(function () {
+            foreach (['party-relationships' => 'relationship', 'party-affiliations' => 'affiliation'] as $prefix => $kind) {
+                Route::get($prefix, [PartyConnectionController::class, 'index'])->defaults('connection_kind', $kind)->name($prefix.'.index');
+                Route::get($prefix.'/create', [PartyConnectionController::class, 'create'])->defaults('connection_kind', $kind)->name($prefix.'.create');
+                Route::post($prefix, [PartyConnectionController::class, 'store'])->defaults('connection_kind', $kind)->middleware('throttle:30,1')->name($prefix.'.store');
+                Route::get($prefix.'/{connection}', [PartyConnectionController::class, 'show'])->whereUuid('connection')->defaults('connection_kind', $kind)->name($prefix.'.show');
+                Route::get($prefix.'/{connection}/edit', [PartyConnectionController::class, 'edit'])->whereUuid('connection')->defaults('connection_kind', $kind)->name($prefix.'.edit');
+                Route::patch($prefix.'/{connection}', [PartyConnectionController::class, 'update'])->whereUuid('connection')->defaults('connection_kind', $kind)->middleware('throttle:30,1')->name($prefix.'.update');
+            }
+
             foreach (['recordings' => 'recording', 'artists' => 'artist_profile', 'releases' => 'release'] as $prefix => $kind) {
                 $controller = CatalogController::class;
                 $sharing = CatalogSharingController::class;
