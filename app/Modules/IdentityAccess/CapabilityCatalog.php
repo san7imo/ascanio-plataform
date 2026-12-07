@@ -4,11 +4,20 @@ namespace App\Modules\IdentityAccess;
 
 final class CapabilityCatalog
 {
-    public const OWNER = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.ownership.transfer', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share'];
+    public const OWNER = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.ownership.transfer', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share'];
 
-    public const DELEGABLE = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share'];
+    public const DELEGABLE = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share'];
 
     public const LABELS = [
+        'catalog.recording.view' => 'Consultar grabaciones',
+        'catalog.recording.create' => 'Crear grabaciones',
+        'catalog.recording.update' => 'Editar grabaciones',
+        'catalog.recording.share' => 'Compartir grabaciones',
+        'catalog.artist_profile.view' => 'Consultar perfiles artísticos',
+        'catalog.artist_profile.create' => 'Crear perfiles artísticos',
+        'catalog.artist_profile.update' => 'Editar perfiles artísticos',
+        'catalog.artist_profile.share' => 'Compartir perfiles artísticos',
+
         'catalog.work.view' => 'Consultar obras de composición', 'catalog.work.create' => 'Crear obras de composición',
         'catalog.work.update' => 'Editar obras y créditos autorizados', 'catalog.work.share' => 'Compartir acceso a una obra concreta',
         'documents.share' => 'Compartir versiones concretas de documentos',

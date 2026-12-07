@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Catalog\CatalogController;
+use App\Http\Controllers\Catalog\CatalogSharingController;
+use App\Http\Controllers\Catalog\SharedCatalogController;
 use App\Http\Controllers\Catalog\SharedWorkController;
 use App\Http\Controllers\Catalog\WorkController;
 use App\Http\Controllers\Catalog\WorkSharingController;
@@ -63,6 +66,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::get('resource-invitations/review/current', [ResourceInvitationClaimController::class, 'review'])->name('resource-invitations.review');
         Route::post('resource-invitations/accept/current', [ResourceInvitationClaimController::class, 'accept'])->middleware('throttle:10,1')->name('resource-invitations.accept');
+        foreach (['recordings' => 'recording', 'artists' => 'artist_profile'] as $prefix => $kind) {
+            Route::get('shared-'.$prefix, [SharedCatalogController::class, 'index'])->defaults('catalog_kind', $kind)->name('shared-'.$prefix.'.index');
+            Route::get('shared-'.$prefix.'/{grant}', [SharedCatalogController::class, 'show'])->whereUuid('grant')->defaults('catalog_kind', $kind)->name('shared-'.$prefix.'.show');
+        }
         Route::get('shared-works', [SharedWorkController::class, 'index'])->name('shared-works.index');
         Route::get('shared-works/{grant}', [SharedWorkController::class, 'show'])->whereUuid('grant')->name('shared-works.show');
         Route::get('shared-documents', [SharedDocumentController::class, 'index'])->name('shared-documents.index');
@@ -77,6 +84,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware(ResolveWorkspace::class)->group(function () {
         Route::middleware('cache.headers:private;no_store')->group(function () {
+            foreach (['recordings' => 'recording', 'artists' => 'artist_profile'] as $prefix => $kind) {
+                $controller = CatalogController::class;
+                $sharing = CatalogSharingController::class;
+                Route::get($prefix, [$controller, 'index'])->defaults('catalog_kind', $kind)->name($prefix.'.index');
+                Route::get($prefix.'/create', [$controller, 'create'])->defaults('catalog_kind', $kind)->name($prefix.'.create');
+                Route::post($prefix, [$controller, 'store'])->defaults('catalog_kind', $kind)->middleware('throttle:30,1')->name($prefix.'.store');
+                Route::get($prefix.'/{resource}', [$controller, 'show'])->whereUuid('resource')->defaults('catalog_kind', $kind)->name($prefix.'.show');
+                Route::get($prefix.'/{resource}/edit', [$controller, 'edit'])->whereUuid('resource')->defaults('catalog_kind', $kind)->name($prefix.'.edit');
+                Route::patch($prefix.'/{resource}', [$controller, 'update'])->whereUuid('resource')->defaults('catalog_kind', $kind)->middleware('throttle:30,1')->name($prefix.'.update');
+                Route::get($prefix.'/{resource}/sharing', [$sharing, 'index'])->whereUuid('resource')->defaults('catalog_kind', $kind)->name($prefix.'.sharing.index');
+                Route::post($prefix.'/{resource}/invitations', [$sharing, 'store'])->whereUuid('resource')->defaults('catalog_kind', $kind)->middleware('throttle:workspace-governance')->name($prefix.'.sharing.store');
+                Route::delete($prefix.'/{resource}/invitations/{invitation}', [$sharing, 'revoke'])->whereUuid(['resource', 'invitation'])->defaults('catalog_kind', $kind)->middleware('throttle:workspace-governance')->name($prefix.'.sharing.revoke');
+                Route::post($prefix.'/{resource}/invitations/{invitation}/resend', [$sharing, 'resend'])->whereUuid(['resource', 'invitation'])->defaults('catalog_kind', $kind)->middleware('throttle:workspace-governance')->name($prefix.'.sharing.resend');
+            }
             Route::get('works', [WorkController::class, 'index'])->name('works.index');
             Route::get('works/create', [WorkController::class, 'create'])->name('works.create');
             Route::post('works', [WorkController::class, 'store'])->middleware('throttle:30,1')->name('works.store');

@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear perfil artístico"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear perfil artístico"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/01a252a2-bbc2-70da-848b-8faf87f3f815",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Grupo de demostración C2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/01a252a2-bbc2-70da-848b-8faf87f3f815",
+      "width": 390,
+      "overflow": false,
+      "h1": "Grupo de demostración C2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear grabación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear grabación"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/01a252a2-c195-717f-b2a4-4889a6099762",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Grabación de demostración C2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/01a252a2-c195-717f-b2a4-4889a6099762",
+      "width": 390,
+      "overflow": false,
+      "h1": "Grabación de demostración C2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings",
+      "width": 390,
+      "overflow": false,
+      "h1": "Grabaciones"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/01a252a2-c195-717f-b2a4-4889a6099762/sharing",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compartir Grabación de demostración C2"
+    },
+    {
+      "path": "/shared-recordings",
+      "width": 390,
+      "overflow": false,
+      "h1": "Grabaciones · Accesos compartidos"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists",
+      "width": 390,
+      "overflow": false,
+      "h1": "Perfiles artísticos"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/01a252a2-bbc2-70da-848b-8faf87f3f815/sharing",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compartir Grupo de demostración C2"
+    },
+    {
+      "path": "/shared-artists",
+      "width": 390,
+      "overflow": false,
+      "h1": "Perfiles artísticos · Accesos compartidos"
+    }
+  ],
+  "interactions": [
+    "group-with-two-local-counterparts",
+    "recording-created-with-two-credits-and-optional-isrc",
+    "edit-recording-preserves-links-and-two-revisions-with-keyboard-history",
+    "scoped-searches-empty-results",
+    "sharing-keeps-mfa-gate",
+    "separate-shared-portals",
+    "public-root-excludes-private-catalog-props"
+  ],
+  "workspacePath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571",
+  "artistPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/artists/01a252a2-bbc2-70da-848b-8faf87f3f815",
+  "recordingPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/recordings/01a252a2-c195-717f-b2a4-4889a6099762",
+  "passed": true
+}

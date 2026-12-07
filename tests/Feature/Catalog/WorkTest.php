@@ -175,6 +175,7 @@ class WorkTest extends TestCase
             ->where('work.title', $work->title)->missing('work.lyrics')->missing('work.contributors')->missing('work.tenant_id')->missing('work.id')->missing('revisions'));
         $this->get(route('shared-documents.show', $grant))->assertNotFound();
         $this->get(route('shared-documents.download', $grant))->assertNotFound();
+        $this->get(route('shared-works.index'))->assertInertia(fn (Assert $p) => $p->where('works.data.0.title', $work->title));
         $this->get(route('shared-documents.index'))->assertInertia(fn (Assert $p) => $p->where('documents.total', 0));
         $this->get(route('works.index', $tenant))->assertNotFound();
         $this->get(route('parties.show', [$tenant, $party]))->assertNotFound();

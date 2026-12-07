@@ -59,7 +59,7 @@ class SendResourceInvitation implements ShouldBeEncrypted, ShouldQueue
                     return;
                 }
                 $url = url('/resource-invitations/'.$invitation->id).'#token='.$this->token;
-                Mail::to($invitation->recipient_email)->send(new ResourceInvitationMail($tenant->name, $url, $invitation->expires_at->toIso8601String(), $invitation->purpose === 'work_access'));
+                Mail::to($invitation->recipient_email)->send(new ResourceInvitationMail($tenant->name, $url, $invitation->expires_at->toIso8601String(), $invitation->purpose === 'work_access', in_array($invitation->purpose, ['recording_access', 'artist_profile_access'], true)));
                 $state = $transport === 'array' ? 'simulated' : 'sent';
                 $invitation->update(['delivery_status' => $state, 'delivery_attempts' => $invitation->delivery_attempts + 1, 'last_attempt_at' => now(), 'delivered_at' => now(), 'failure_code' => null]);
                 $audit->execute($actor, $tenant, 'resource_invitation.notification_'.$state, 'resource_invitation', $invitation->id, ['delivery_version' => $this->version]);

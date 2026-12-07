@@ -21,7 +21,7 @@ class SharedWorkController extends Controller
         $grants = $access->query($request->user())->join('works as w', function ($join) {
             $join->on('w.tenant_id', '=', 'resource_grants.tenant_id')->on('w.id', '=', 'resource_grants.work_id');
         })->when($search !== '', fn ($q) => $q->where('w.title', 'ilike', '%'.$search.'%'))
-            ->orderBy('resource_grants.created_at')->orderBy('resource_grants.id')->paginate(10, ['resource_grants.id', 'resource_grants.projection', 'w.title'])
+            ->select(['resource_grants.id', 'resource_grants.projection', 'w.title'])->orderBy('resource_grants.created_at')->orderBy('resource_grants.id')->paginate(10, ['resource_grants.id', 'resource_grants.projection', 'w.title'])
             ->through(fn ($grant) => ['id' => $grant->id, 'title' => $grant->title, 'projection' => $grant->projection]);
 
         return Inertia::render('works/SharedIndex', ['works' => $grants, 'search' => $search]);

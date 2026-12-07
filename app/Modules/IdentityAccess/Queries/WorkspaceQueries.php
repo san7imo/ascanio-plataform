@@ -3,6 +3,8 @@
 namespace App\Modules\IdentityAccess\Queries;
 
 use App\Models\User;
+use App\Modules\Catalog\Models\ArtistProfile;
+use App\Modules\Catalog\Models\Recording;
 use App\Modules\Catalog\Models\Work;
 use App\Modules\IdentityAccess\Models\Tenant;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -53,6 +55,8 @@ class WorkspaceQueries
 
         return [
             'id' => $tenant->id, 'name' => $tenant->name, 'locale' => $tenant->locale, 'timezone' => $tenant->timezone,
+            'can_view_recordings' => Gate::allows('viewAny', [Recording::class, $tenant]),
+            'can_view_artists' => Gate::allows('viewAny', [ArtistProfile::class, $tenant]),
             'can_view_works' => Gate::allows('viewAny', [Work::class, $tenant]),
             'can_view_documents' => $this->access->allows(auth()->user(), $tenant, 'documents.view'),
             'can_view_parties' => $this->access->allows(auth()->user(), $tenant, 'parties.view'),

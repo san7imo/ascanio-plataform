@@ -40,7 +40,7 @@ class SaveWork
                 throw ValidationException::withMessages(['version' => 'La obra cambió. Recarga y revisa su versión actual antes de guardar.']);
             }
             $parties = TenantParty::query()->where('tenant_id', $tenant->id)->whereIn('id', array_column($values['contributors'], 'tenant_party_id'))->orderBy('id')->lockForUpdate()->get(['id', 'display_name'])->keyBy('id');
-            $roles = DB::table('contributor_roles')->pluck('id', 'code');
+            $roles = DB::table('contributor_roles')->where('context', 'work')->pluck('id', 'code');
             $attributes = array_intersect_key($values, array_flip(['title', 'alternate_titles', 'language', 'lyrics', 'iswc']));
             if ($work) {
                 $work->fill([...$attributes, 'version' => $work->version + 1])->save();

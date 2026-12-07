@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Modules\Catalog\Data\CatalogKind;
 use App\Modules\Catalog\Models\Work;
 use App\Modules\Documents\Models\DocumentVersion;
 use App\Modules\IdentityAccess\Actions\AcceptResourceInvitation;
@@ -33,6 +34,17 @@ class ResourceInvitationClaimController extends Controller
     {
         $invitation = $recipient->find($request->session()->get('resource_invitation_proof', []), $request->user());
         $tenant = Tenant::query()->findOrFail($invitation->tenant_id);
+        foreach (CatalogKind::cases() as $kind) {
+            if ($invitation->{$kind->target()}) {
+                $model = $kind->model();
+                $record = $model::query()->where('tenant_id', $tenant->id)->findOrFail($invitation->{$kind->target()});
+
+                return Inertia::render('catalog/InvitationReview', ['catalogKind' => $kind->value, 'invitation' => [
+                    'workspace' => $tenant->name, 'title' => $record->title ?? $record->name, 'projection' => $invitation->projection,
+                    'expires_at' => $invitation->expires_at->setTimezone($tenant->timezone)->format('Y-m-d H:i'), 'timezone' => $tenant->timezone,
+                ]]);
+            }
+        }
         if ($invitation->work_id) {
             $work = Work::query()->where('tenant_id', $tenant->id)->findOrFail($invitation->work_id);
 
@@ -55,6 +67,12 @@ class ResourceInvitationClaimController extends Controller
         $request->validate(['confirmation' => ['accepted'], 'tenant_id' => ['prohibited'], 'user_id' => ['prohibited'], 'capability' => ['prohibited'], 'projection' => ['prohibited'], 'token' => ['prohibited']]);
         $grant = $action->execute($request->user(), $request->session()->get('resource_invitation_proof', []));
         $request->session()->forget('resource_invitation_proof');
+
+        foreach (CatalogKind::cases() as $kind) {
+            if ($grant->{$kind->target()}) {
+                return to_route('shared-'.$kind->route().'.show', $grant->id);
+            }
+        }
 
         return to_route($grant->work_id ? 'shared-works.show' : 'shared-documents.show', $grant->id);
     }
