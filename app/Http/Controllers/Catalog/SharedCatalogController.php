@@ -18,7 +18,7 @@ class SharedCatalogController extends Controller
     {
         $kind = CatalogKind::from($catalog_kind);
         $request->validate(['search' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
-        $label = $kind === CatalogKind::Recording ? 'title' : 'name';
+        $label = $kind->titleColumn();
         $records = $access->query($request->user(), $kind)->join($kind->table().' as r', function ($j) use ($kind) {
             $j->on('r.tenant_id', '=', 'resource_grants.tenant_id')->on('r.id', '=', 'resource_grants.'.$kind->target());
         })->when($request->filled('search'), fn ($q) => $q->where('r.'.$label, 'ilike', '%'.$request->string('search').'%'))

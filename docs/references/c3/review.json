@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear lanzamiento"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear lanzamiento"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-b4be-72c7-bc47-56e9740bd327/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar lanzamiento"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-b4be-72c7-bc47-56e9740bd327",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Lanzamiento de demostración C3"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-b4be-72c7-bc47-56e9740bd327",
+      "width": 390,
+      "overflow": false,
+      "h1": "Lanzamiento de demostración C3"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases",
+      "width": 390,
+      "overflow": false,
+      "h1": "Lanzamientos"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-b4be-72c7-bc47-56e9740bd327/sharing",
+      "width": 390,
+      "overflow": false,
+      "h1": "Compartir Lanzamiento de demostración C3"
+    },
+    {
+      "path": "/shared-releases",
+      "width": 390,
+      "overflow": false,
+      "h1": "Lanzamientos · Accesos compartidos"
+    }
+  ],
+  "interactions": [
+    "release-created-with-three-occurrences-and-optional-upc-date",
+    "occurrences-reordered-with-stable-ids-captured-names-and-keyboard-history",
+    "same-recording-reused-in-another-release",
+    "scoped-search-with-empty-result",
+    "mfa-gate-preserved-and-separate-shared-release-portal",
+    "public-root-excludes-private-catalog-props"
+  ],
+  "passed": true,
+  "releasePath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-b4be-72c7-bc47-56e9740bd327",
+  "secondReleasePath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/releases/01a252c1-bf9e-733f-8077-abffab461249",
+  "jsExceptions": []
+}

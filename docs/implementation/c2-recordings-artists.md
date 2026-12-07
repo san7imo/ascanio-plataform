@@ -1,7 +1,7 @@
 # C2 — Grabaciones y perfiles artísticos
 
 Estado al 7 de diciembre de 2026 (America/Bogota): implementado y validado
-localmente en feat/catalog-recordings-artists; pendiente de revisión/integración.
+localmente en feat/catalog-recordings-artists e integrado mediante [PR #18](https://github.com/san7imo/ascanio-plataform/pull/18), main a6d82f2. CI PHP 8.3/8.4 y auditoría aprobados antes del merge. Este documento conserva el corte funcional de C2; [C3](c3-releases.md) tiene entrega separada.
 Base: main d8e5fec, C1 integrado mediante PR #17. Alcance: C2; no releases,
 derechos/splits, distribución, contratos, archivos de audio o publicación.
 
@@ -163,6 +163,6 @@ se alteró el runtime para ocultarlo. MFA siguió exigido; no se activó en la d
 ni se envió correo real. Colaboración se verifica mediante fixtures PostgreSQL,
 no SMTP de producción. No se afirma auditoría WCAG completa ni operación Kroma.
 
-C2 queda listo para revisión/integración; el siguiente paquete es C3: Release y
+C2 está integrado; el siguiente paquete es C3: Release y
 ocurrencias ordenadas reutilizables de Recording. O0/O1, archivos reales,
 despliegue, Rights, firma, CWR, PUB2/PUB3 y publicación siguen pendientes.

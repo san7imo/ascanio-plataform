@@ -15,7 +15,7 @@ class ResourceInvitationRecipient
     {
         $query = $this->authority->constrain(ResourceInvitation::query(), 'resource_invitations');
         $invitation = isset($proof['id']) ? $query->where('resource_invitations.id', $proof['id'])
-            ->whereIn('resource_invitations.purpose', ['document_version_access', 'work_access', 'recording_access', 'artist_profile_access'])->where('resource_invitations.token_hash', $proof['hash'] ?? '')->first() : null;
+            ->whereIn('resource_invitations.purpose', ['document_version_access', 'work_access', 'recording_access', 'artist_profile_access', 'release_access'])->where('resource_invitations.token_hash', $proof['hash'] ?? '')->first() : null;
         if (! $invitation || ! $invitation->isAvailable() || ($proof['until'] ?? 0) < now()->timestamp
             || ! hash_equals($invitation->token_hash, $proof['hash'] ?? '')
             || ($recipient && ($recipient->status !== 'active' || ($requireVerification && ! $recipient->hasVerifiedEmail()) || Str::lower($recipient->email) !== $invitation->recipient_email))) {

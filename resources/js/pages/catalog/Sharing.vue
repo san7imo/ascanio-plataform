@@ -75,11 +75,17 @@ function invite() {
                     class="rounded-md border bg-background p-2"
                 >
                     <option value="summary">Resumen de metadata</option>
-                    <option value="credits">
+                    <option
+                        :value="
+                            catalogKind === 'release' ? 'tracks' : 'credits'
+                        "
+                    >
                         {{
-                            catalogKind === 'recording'
-                                ? 'Resumen y todos los nombres/créditos de esta grabación'
-                                : 'Resumen y nombres de todos los integrantes declarados'
+                            catalogKind === 'release'
+                                ? 'Resumen y lista completa de pistas: discos, posiciones y títulos capturados'
+                                : catalogKind === 'recording'
+                                  ? 'Resumen y todos los nombres/créditos de esta grabación'
+                                  : 'Resumen y nombres de todos los integrantes declarados'
                         }}
                     </option>
                     <option value="editor">
@@ -88,9 +94,11 @@ function invite() {
                 </select>
                 <p class="text-sm text-muted-foreground">
                     {{
-                        catalogKind === 'recording'
-                            ? 'Los créditos compartidos incluyen los nombres artísticos capturados; no abren los perfiles u obras vinculados.'
-                            : 'El resumen no incluye integrantes ni bio. La edición incluye la biografía, con membership activa.'
+                        catalogKind === 'release'
+                            ? 'El resumen no incluye pistas. Compartir la lista no abre las grabaciones, sus obras o créditos.'
+                            : catalogKind === 'recording'
+                              ? 'Los créditos compartidos incluyen los nombres artísticos capturados; no abren los perfiles u obras vinculados.'
+                              : 'El resumen no incluye integrantes ni bio. La edición incluye la biografía, con membership activa.'
                     }}
                 </p>
                 <Label for="days">Vigencia en días (1–14)</Label

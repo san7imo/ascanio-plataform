@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\CatalogRequest;
 use App\Modules\Catalog\Actions\SaveArtistProfile;
 use App\Modules\Catalog\Actions\SaveRecording;
+use App\Modules\Catalog\Actions\SaveRelease;
 use App\Modules\Catalog\Data\CatalogInput;
 use App\Modules\Catalog\Data\CatalogKind;
 use App\Modules\Catalog\Queries\CatalogQueries;
@@ -30,13 +31,15 @@ class CatalogController extends Controller
         $kind = CatalogKind::from($catalog_kind);
         Gate::authorize('create', [$kind->model(), $workspace]);
 
-        return Inertia::render('catalog/Edit', ['catalogKind' => $kind->value, 'workspace' => $spaces->projection($workspace), 'record' => null, 'choices' => $queries->choices($request->user(), $workspace, $kind, null)]);
+        return Inertia::render($kind === CatalogKind::Release ? 'catalog/ReleaseEdit' : 'catalog/Edit', ['catalogKind' => $kind->value, 'workspace' => $spaces->projection($workspace), 'record' => null, 'choices' => $queries->choices($request->user(), $workspace, $kind, null)]);
     }
 
-    public function store(CatalogRequest $request, Tenant $workspace, string $catalog_kind, SaveRecording $recordings, SaveArtistProfile $profiles)
+    public function store(CatalogRequest $request, Tenant $workspace, string $catalog_kind, SaveRecording $recordings, SaveArtistProfile $profiles, SaveRelease $releases)
     {
         $kind = $request->catalogKind();
-        $record = ($kind === CatalogKind::Recording ? $recordings : $profiles)->execute($request->user(), $workspace, null, $request->safe()->only(CatalogInput::fields($kind)));
+        $record = (match ($kind) {
+            CatalogKind::Recording => $recordings, CatalogKind::ArtistProfile => $profiles, CatalogKind::Release => $releases
+        })->execute($request->user(), $workspace, null, $request->safe()->only(CatalogInput::fields($kind)));
 
         return to_route($kind->route().'.show', [$workspace, $record->id]);
     }
@@ -56,13 +59,15 @@ class CatalogController extends Controller
         $record = $queries->find($request->user(), $workspace, $kind, $resource);
         Gate::authorize('update', [$record, $workspace]);
 
-        return Inertia::render('catalog/Edit', ['catalogKind' => $kind->value, 'workspace' => $spaces->projection($workspace), 'record' => $queries->detail($request->user(), $workspace, $kind, $record), 'choices' => $queries->choices($request->user(), $workspace, $kind, $record)]);
+        return Inertia::render($kind === CatalogKind::Release ? 'catalog/ReleaseEdit' : 'catalog/Edit', ['catalogKind' => $kind->value, 'workspace' => $spaces->projection($workspace), 'record' => $queries->detail($request->user(), $workspace, $kind, $record), 'choices' => $queries->choices($request->user(), $workspace, $kind, $record)]);
     }
 
-    public function update(CatalogRequest $request, Tenant $workspace, string $resource, string $catalog_kind, SaveRecording $recordings, SaveArtistProfile $profiles)
+    public function update(CatalogRequest $request, Tenant $workspace, string $resource, string $catalog_kind, SaveRecording $recordings, SaveArtistProfile $profiles, SaveRelease $releases)
     {
         $kind = $request->catalogKind();
-        $record = ($kind === CatalogKind::Recording ? $recordings : $profiles)->execute($request->user(), $workspace, $resource, $request->safe()->only(CatalogInput::fields($kind)));
+        $record = (match ($kind) {
+            CatalogKind::Recording => $recordings, CatalogKind::ArtistProfile => $profiles, CatalogKind::Release => $releases
+        })->execute($request->user(), $workspace, $resource, $request->safe()->only(CatalogInput::fields($kind)));
 
         return to_route($kind->route().'.show', [$workspace, $record->id]);
     }

@@ -2,8 +2,11 @@ import * as artists from '@/routes/artists';
 import * as artistSharing from '@/routes/artists/sharing';
 import * as recordings from '@/routes/recordings';
 import * as recordingSharing from '@/routes/recordings/sharing';
+import * as releases from '@/routes/releases';
+import * as releaseSharing from '@/routes/releases/sharing';
 import * as sharedArtists from '@/routes/shared-artists';
 import * as sharedRecordings from '@/routes/shared-recordings';
+import * as sharedReleases from '@/routes/shared-releases';
 import type { CatalogKind } from '@/types/catalog';
 const config = {
     recording: {
@@ -23,6 +26,24 @@ const config = {
             recordingSharing.resend([w, id, i]).url,
         sharedIndex: sharedRecordings.index().url,
         sharedShow: (id: string) => sharedRecordings.show(id).url,
+    },
+    release: {
+        label: 'Lanzamientos',
+        singular: 'lanzamiento',
+        index: (w: string) => releases.index(w).url,
+        create: (w: string) => releases.create(w).url,
+        store: (w: string) => releases.store(w).url,
+        show: (w: string, id: string) => releases.show([w, id]).url,
+        edit: (w: string, id: string) => releases.edit([w, id]).url,
+        update: (w: string, id: string) => releases.update([w, id]).url,
+        sharing: (w: string, id: string) => releaseSharing.index([w, id]).url,
+        invite: (w: string, id: string) => releaseSharing.store([w, id]).url,
+        revoke: (w: string, id: string, i: string) =>
+            releaseSharing.revoke([w, id, i]).url,
+        resend: (w: string, id: string, i: string) =>
+            releaseSharing.resend([w, id, i]).url,
+        sharedIndex: sharedReleases.index().url,
+        sharedShow: (id: string) => sharedReleases.show(id).url,
     },
     artist_profile: {
         label: 'Perfiles artísticos',
@@ -54,4 +75,12 @@ export const recordingRoleLabels: Record<string, string> = {
     producer: 'Productor/a',
     remixer: 'Remixer',
     engineer: 'Ingeniero/a de grabación',
+};
+
+export const releaseTypeLabels: Record<string, string> = {
+    single: 'Single',
+    ep: 'EP',
+    album: 'Álbum',
+    compilation: 'Compilación',
+    other: 'Otro',
 };

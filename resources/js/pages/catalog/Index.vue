@@ -44,9 +44,11 @@ watch(
             </div>
             <p class="text-sm text-muted-foreground">
                 {{
-                    catalogKind === 'recording'
-                        ? 'Una grabación es distinta de la composición. Puedes vincular varias obras sin asignar derechos.'
-                        : 'Registra solistas, grupos y proyectos. Sus integrantes no reciben acceso a la plataforma por figurar en el perfil.'
+                    catalogKind === 'release'
+                        ? 'Organiza grabaciones por disco y pista. El borrador no publica música ni asigna derechos.'
+                        : catalogKind === 'recording'
+                          ? 'Una grabación es distinta de la composición. Puedes vincular varias obras sin asignar derechos.'
+                          : 'Registra solistas, grupos y proyectos. Sus integrantes no reciben acceso a la plataforma por figurar en el perfil.'
                 }}
             </p>
             <form
@@ -61,7 +63,7 @@ watch(
             >
                 <div class="grid flex-1 gap-2">
                     <Label for="search">{{
-                        catalogKind === 'recording'
+                        catalogKind !== 'artist_profile'
                             ? 'Buscar por título'
                             : 'Buscar por nombre'
                     }}</Label
@@ -86,9 +88,11 @@ watch(
                     <p class="text-sm text-muted-foreground">
                         Borrador · Revisión {{ r.version }} ·
                         {{
-                            catalogKind === 'recording'
-                                ? r.isrc || 'ISRC no declarado'
-                                : profileKindLabels[r.kind || '']
+                            catalogKind === 'release'
+                                ? r.upc || 'UPC no declarado'
+                                : catalogKind === 'recording'
+                                  ? r.isrc || 'ISRC no declarado'
+                                  : profileKindLabels[r.kind || '']
                         }}
                     </p>
                 </li>

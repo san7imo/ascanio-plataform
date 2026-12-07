@@ -28,7 +28,7 @@ class ShareCatalogResource
             $record = $this->catalog->listing($actor, $tenant, $kind)->findOrFail($resourceId);
             Gate::forUser($actor)->authorize('share', [$record, $tenant]);
             $email = Str::lower(trim($email));
-            if (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || ! in_array($projection, ['summary', 'credits', 'editor'], true) || $days < 1 || $days > 14) {
+            if (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || ! in_array($projection, ['summary', $kind->disclosure(), 'editor'], true) || $days < 1 || $days > 14) {
                 throw ValidationException::withMessages(['invitation' => 'Revisa el correo, la proyección y la vigencia de uno a catorce días.']);
             }
             if ($projection === 'editor') {

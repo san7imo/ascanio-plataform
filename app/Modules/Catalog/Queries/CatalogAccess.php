@@ -37,7 +37,7 @@ final class CatalogAccess
         }
         $values = $this->grants->query($actor, $kind)->where('resource_grants.tenant_id', $tenant->id)->where('resource_grants.'.$kind->target(), $record->id)->pluck('resource_grants.projection');
 
-        return $values->contains('editor') ? 'editor' : ($values->contains('credits') ? 'credits' : 'summary');
+        return $values->contains('editor') ? 'editor' : ($values->contains($kind->disclosure()) ? $kind->disclosure() : 'summary');
     }
 
     public function canUpdate(User $actor, Tenant $tenant, CatalogKind $kind, Model $record): bool

@@ -5,6 +5,7 @@ namespace Tests\Feature\Workspaces;
 use App\Models\User;
 use App\Modules\Catalog\Actions\SaveArtistProfile;
 use App\Modules\Catalog\Actions\SaveRecording;
+use App\Modules\Catalog\Actions\SaveRelease;
 use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\IdentityAccess\Actions\CreateWorkspace;
@@ -132,6 +133,29 @@ class WorkspaceConcurrencyTest extends TestCase
         }
     }
 
+    public function test_concurrent_release_edits_keep_one_revision_winner_and_coherent_track_order(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->workspaceFor($owner);
+        $editor = User::factory()->create();
+        $this->memberFor($tenant, $editor, ['tenant.view', 'catalog.release.view', 'catalog.release.update', 'catalog.recording.view']);
+        app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
+        $recording = app(SaveRecording::class)->execute($owner, $tenant, null, ['title' => 'Race source', 'contributors' => []]);
+        $release = app(SaveRelease::class)->execute($owner, $tenant, null, ['title' => 'Race release', 'tracks' => [['recording_id' => $recording->id, 'disc_number' => 1, 'position' => 1]]]);
+        $id = DB::table('release_recordings')->value('id');
+        $results = $this->race([['edit-release', $owner->id, $tenant->id, $release->id], ['edit-release', $editor->id, $tenant->id, $release->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertSame(2, $release->fresh()->version);
+        $this->assertSame(2, DB::table('release_revisions')->count());
+        $track = DB::table('release_recordings')->sole();
+        $this->assertSame($id, $track->id);
+        $this->assertSame(2, $track->disc_number);
+        $this->assertSame(1, $track->position);
+        $this->assertSame('Race source', $track->recording_title);
+    }
+
     public function test_concurrent_work_edits_keep_one_success_and_one_stale_rejection(): void
     {
         $owner = User::factory()->create();
@@ -202,7 +226,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 8])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 9])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

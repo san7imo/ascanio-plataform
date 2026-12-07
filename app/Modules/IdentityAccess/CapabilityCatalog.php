@@ -4,11 +4,15 @@ namespace App\Modules\IdentityAccess;
 
 final class CapabilityCatalog
 {
-    public const OWNER = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.ownership.transfer', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share'];
+    public const OWNER = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.ownership.transfer', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share', 'catalog.release.view', 'catalog.release.create', 'catalog.release.update', 'catalog.release.share'];
 
-    public const DELEGABLE = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share'];
+    public const DELEGABLE = ['tenant.view', 'tenant.settings.update', 'tenant.members.view', 'tenant.members.revoke', 'tenant.roles.manage', 'tenant.members.assign_roles', 'tenant.members.invite', 'parties.view', 'parties.view_private', 'parties.create', 'parties.update', 'documents.view', 'documents.upload', 'documents.download', 'documents.share', 'catalog.work.view', 'catalog.work.create', 'catalog.work.update', 'catalog.work.share', 'catalog.recording.view', 'catalog.recording.create', 'catalog.recording.update', 'catalog.recording.share', 'catalog.artist_profile.view', 'catalog.artist_profile.create', 'catalog.artist_profile.update', 'catalog.artist_profile.share', 'catalog.release.view', 'catalog.release.create', 'catalog.release.update', 'catalog.release.share'];
 
     public const LABELS = [
+        'catalog.release.view' => 'Consultar lanzamientos',
+        'catalog.release.create' => 'Crear lanzamientos',
+        'catalog.release.update' => 'Editar lanzamientos',
+        'catalog.release.share' => 'Compartir lanzamientos',
         'catalog.recording.view' => 'Consultar grabaciones',
         'catalog.recording.create' => 'Crear grabaciones',
         'catalog.recording.update' => 'Editar grabaciones',

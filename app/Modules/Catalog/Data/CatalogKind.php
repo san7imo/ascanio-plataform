@@ -4,20 +4,36 @@ namespace App\Modules\Catalog\Data;
 
 use App\Modules\Catalog\Models\ArtistProfile;
 use App\Modules\Catalog\Models\Recording;
+use App\Modules\Catalog\Models\Release;
 
 enum CatalogKind: string
 {
     case Recording = 'recording';
     case ArtistProfile = 'artist_profile';
+    case Release = 'release';
 
     public function table(): string
     {
-        return $this === self::Recording ? 'recordings' : 'artist_profiles';
+        return match ($this) {
+            self::Recording => 'recordings', self::ArtistProfile => 'artist_profiles', self::Release => 'releases'
+        };
     }
 
     public function model(): string
     {
-        return $this === self::Recording ? Recording::class : ArtistProfile::class;
+        return match ($this) {
+            self::Recording => Recording::class, self::ArtistProfile => ArtistProfile::class, self::Release => Release::class
+        };
+    }
+
+    public function titleColumn(): string
+    {
+        return $this === self::ArtistProfile ? 'name' : 'title';
+    }
+
+    public function disclosure(): string
+    {
+        return $this === self::Release ? 'tracks' : 'credits';
     }
 
     public function target(): string
@@ -37,11 +53,15 @@ enum CatalogKind: string
 
     public function label(): string
     {
-        return $this === self::Recording ? 'Grabaciones' : 'Perfiles artísticos';
+        return match ($this) {
+            self::Recording => 'Grabaciones', self::ArtistProfile => 'Perfiles artísticos', self::Release => 'Lanzamientos'
+        };
     }
 
     public function route(): string
     {
-        return $this === self::Recording ? 'recordings' : 'artists';
+        return match ($this) {
+            self::Recording => 'recordings', self::ArtistProfile => 'artists', self::Release => 'releases'
+        };
     }
 }

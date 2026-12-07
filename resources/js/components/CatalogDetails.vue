@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { profileKindLabels, recordingRoleLabels } from '@/lib/catalog';
+import {
+    profileKindLabels,
+    recordingRoleLabels,
+    releaseTypeLabels,
+} from '@/lib/catalog';
+import { show as showRecording } from '@/routes/recordings';
 import { show as showWork } from '@/routes/works';
 import type { CatalogKind, CatalogRecord } from '@/types/catalog';
 defineProps<{
@@ -71,6 +76,54 @@ const duration = (ms: number) =>
                 </ul>
                 <p v-if="!record.works.length">Sin obras vinculadas.</p>
             </section></template
+        ><template v-else-if="catalogKind === 'release'">
+            <dl class="grid gap-2">
+                <dt class="font-medium">Tipo de lanzamiento</dt>
+                <dd>
+                    {{
+                        releaseTypeLabels[record.release_type || ''] ||
+                        'Sin declarar'
+                    }}
+                </dd>
+                <dt class="font-medium">UPC declarado</dt>
+                <dd>{{ record.upc || 'Sin declarar' }}</dd>
+                <dt class="font-medium">Fecha declarada</dt>
+                <dd>{{ record.release_date || 'Sin declarar' }}</dd>
+            </dl>
+            <section v-if="record.tracks">
+                <h2 class="mb-2 font-semibold">Lista de pistas</h2>
+                <ol class="grid gap-3">
+                    <li
+                        v-for="(track, i) in record.tracks"
+                        :key="i"
+                        class="min-w-0 break-words"
+                    >
+                        <span class="font-medium"
+                            >Disco {{ track.disc_number }} · Pista
+                            {{ track.position }}</span
+                        >
+                        <p>
+                            {{ track.recording_title
+                            }}<span v-if="track.version_name">
+                                · {{ track.version_name }}</span
+                            >
+                        </p>
+                        <Link
+                            v-if="
+                                workspaceId &&
+                                track.recording_id &&
+                                record.can_link_recordings
+                            "
+                            :href="
+                                showRecording([workspaceId, track.recording_id])
+                            "
+                            class="underline"
+                            >Abrir grabación</Link
+                        >
+                    </li>
+                </ol>
+                <p v-if="!record.tracks.length">Sin pistas añadidas.</p>
+            </section> </template
         ><template v-else
             ><dl class="grid gap-2">
                 <dt class="font-medium">Tipo de perfil</dt>
