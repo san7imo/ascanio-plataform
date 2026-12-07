@@ -146,6 +146,8 @@ DOCUMENT_UPLOADS_ENABLED sigue false. No hubo conexiones ni cambios en Kroma.
   concurrencia Recording/ArtistProfile. La suite total comprueba además LOGIN
   runtime restringido y regresión de C1, Documents, Parties, Foundation e invitaciones.
 - `PHP_BINARY=php8.4 npm run build`: aprobado.
+- `php8.4 vendor/bin/pint --test`: aprobado sobre todos los archivos tras
+  corregir tres espacios en las pruebas señalados por la primera ejecución de CI.
 - PostgreSQL comprueba A/B, FKs/contexto de rol, referencias forjadas, revisión
   inmutable, edición obsoleta, nombres capturados, búsquedas/conteos, proyecciones,
   pérdida de autoridad, aceptación/revocación y ausencia de acceso transitivo.

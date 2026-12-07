@@ -82,7 +82,7 @@ class RecordingArtistMigrationTest extends TestCase
             $this->artisan('migrate:rollback', ['--step' => 1])->run();
             $this->fail('Upgrade provenance must survive.');
         } catch (\RuntimeException $e) {
-            $this->assertStringContainsString('history must be preserved',$e->getMessage());
+            $this->assertStringContainsString('history must be preserved', $e->getMessage());
         }
         $this->assertTrue(Schema::hasTable('recordings'));
     }

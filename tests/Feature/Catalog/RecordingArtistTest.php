@@ -438,8 +438,8 @@ class RecordingArtistTest extends TestCase
         $this->assertInstanceOf(ShouldBeEncrypted::class, $job);
         app()->call([$job, 'handle']);
         app()->call([$job, 'handle']);
-        Mail::assertSent(ResourceInvitationMail::class,1);
-        $this->assertSame('simulated',$invite->fresh()->delivery_status);
+        Mail::assertSent(ResourceInvitationMail::class, 1);
+        $this->assertSame('simulated', $invite->fresh()->delivery_status);
         $this->expectException(AuthorizationException::class);
         app(TenantContext::class)->tenant();
     }
