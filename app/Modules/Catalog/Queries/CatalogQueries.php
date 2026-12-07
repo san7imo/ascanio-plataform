@@ -16,13 +16,17 @@ use Illuminate\Support\Facades\Gate;
 
 final class CatalogQueries
 {
-    public function __construct(private CatalogAccess $access, private WorkspaceAccess $memberships, private RecordAudit $audit) {}
+    public function __construct(private CatalogAccess $access, private WorkspaceAccess $memberships, private RecordAudit $audit, private ReleaseQueries $releases) {}
 
     public function listing(User $actor, Tenant $tenant, CatalogKind $kind, string $search = ''): LengthAwarePaginator
     {
         Gate::forUser($actor)->authorize('viewAny', [$kind->model(), $tenant]);
-        $column = $kind === CatalogKind::Recording ? 'title' : 'name';
+        $column = $kind->titleColumn();
         $columns = $kind === CatalogKind::Recording ? ['id', 'title', 'version_name', 'isrc', 'status', 'version'] : ['id', 'name', 'kind', 'status', 'version'];
+
+        if ($kind === CatalogKind::Release) {
+            $columns = ['id', 'title', 'release_type', 'upc', 'status', 'version'];
+        }
 
         return $this->access->listing($actor, $tenant, $kind)->when($search !== '', fn ($q) => $q->where($column, 'ilike', '%'.$search.'%'))
             ->select($columns)->orderBy($column)->orderBy('id')->paginate(10)->withQueryString();
@@ -60,6 +64,9 @@ final class CatalogQueries
                 }
             }
         }
+        if ($kind === CatalogKind::Release) {
+            $result = $this->releases->detailReferences($actor, $tenant, $result);
+        }
         $this->audit->execute($actor, $tenant, $kind->value.'.viewed', $kind->value, $record->id, ['version' => $record->version, 'projection' => $projection]);
 
         return [...$result, 'can_update' => Gate::forUser($actor)->allows('update', [$record, $tenant]), 'can_share' => Gate::forUser($actor)->allows('share', [$record, $tenant])];
@@ -67,6 +74,9 @@ final class CatalogQueries
 
     public function project(CatalogKind $kind, Model $record, string $projection, bool $internal = false): array
     {
+        if ($kind === CatalogKind::Release) {
+            return $this->releases->project($record, $projection, $internal);
+        }
         // Only called after a policy check or a current, recipient-bounded typed grant.
         $fields = $kind === CatalogKind::Recording ? ['id', 'title', 'version_name', 'duration_ms', 'isrc', 'explicit', 'status', 'version'] : ['id', 'name', 'kind', 'aliases', 'status', 'version'];
         $result = [...$record->only($fields), 'projection' => $projection];
@@ -95,6 +105,9 @@ final class CatalogQueries
     public function choices(User $actor, Tenant $tenant, CatalogKind $kind, ?Model $record): array
     {
         Gate::forUser($actor)->authorize($record ? 'update' : 'create', $record ? [$record, $tenant] : [$kind->model(), $tenant]);
+        if ($kind === CatalogKind::Release) {
+            return $this->releases->choices($actor, $tenant, $record);
+        }
         $table = $kind === CatalogKind::Recording ? 'recording_contributors' : 'artist_profile_parties';
         $current = $record ? DB::table($table)->where('tenant_id', $tenant->id)->where($kind->target(), $record->id)->pluck('tenant_party_id')->all() : [];
         $parties = DB::table('tenant_parties')->where('tenant_id', $tenant->id);
@@ -129,10 +142,10 @@ final class CatalogQueries
         return DB::table($kind->value.'_revisions')->where('tenant_id', $tenant->id)->where($kind->target(), $record->id)->orderByDesc('version')->paginate(5, ['version', 'snapshot', 'recorded_at'])->through(function ($row) use ($tenant) {
             $snapshot = json_decode($row->snapshot, true, flags: JSON_THROW_ON_ERROR);
             unset($snapshot['work_ids']);
-            foreach (['contributors', 'members'] as $field) {
+            foreach (['contributors', 'members', 'tracks'] as $field) {
                 if (isset($snapshot[$field])) {
                     $snapshot[$field] = array_map(function ($entry) {
-                        unset($entry['tenant_party_id'],$entry['artist_profile_id']);
+                        unset($entry['tenant_party_id'],$entry['artist_profile_id'],$entry['recording_id'],$entry['id']);
 
                         return $entry;
                     }, $snapshot[$field]);

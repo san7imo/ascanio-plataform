@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Modules\Catalog\Models\ArtistProfile;
 use App\Modules\Catalog\Models\Recording;
+use App\Modules\Catalog\Models\Release;
 use App\Modules\Catalog\Models\Work;
 use App\Modules\Catalog\Policies\ArtistProfilePolicy;
 use App\Modules\Catalog\Policies\RecordingPolicy;
+use App\Modules\Catalog\Policies\ReleasePolicy;
 use App\Modules\Catalog\Policies\WorkPolicy;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Policies\DocumentPolicy;
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         Queue::failing($clearContext);
         Queue::looping($clearContext);
         Gate::policy(Recording::class, RecordingPolicy::class);
+        Gate::policy(Release::class, ReleasePolicy::class);
         Gate::policy(ArtistProfile::class, ArtistProfilePolicy::class);
         Gate::policy(Work::class, WorkPolicy::class);
         Gate::policy(Tenant::class, TenantPolicy::class);

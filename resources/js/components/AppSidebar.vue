@@ -17,6 +17,7 @@ import { dashboard } from '@/routes';
 import { index as sharedArtists } from '@/routes/shared-artists';
 import { index as sharedDocuments } from '@/routes/shared-documents';
 import { index as sharedRecordings } from '@/routes/shared-recordings';
+import { index as sharedReleases } from '@/routes/shared-releases';
 import { index as sharedWorks } from '@/routes/shared-works';
 import { index as workspaces } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
@@ -36,6 +37,11 @@ const mainNavItems: NavItem[] = [
     {
         title: 'Grabaciones compartidas',
         href: sharedRecordings(),
+        icon: Building2,
+    },
+    {
+        title: 'Lanzamientos compartidos',
+        href: sharedReleases(),
         icon: Building2,
     },
     { title: 'Perfiles compartidos', href: sharedArtists(), icon: Building2 },

@@ -28,10 +28,17 @@ const form = useForm({ confirmation: false });
             <p>Compartido desde {{ invitation.workspace }}.</p>
             <p v-if="invitation.projection === 'summary'">
                 {{
-                    catalogKind === 'recording'
-                        ? 'Consultarás título, nombre de versión, duración, ISRC y explicit declarados. No incluye créditos u obras vinculadas.'
-                        : 'Consultarás nombre, tipo y otros nombres del perfil. No incluye biografía o integrantes.'
+                    catalogKind === 'release'
+                        ? 'Consultarás título, tipo, UPC declarado y fecha del lanzamiento. No incluye la lista de pistas.'
+                        : catalogKind === 'recording'
+                          ? 'Consultarás título, nombre de versión, duración, ISRC y explicit declarados. No incluye créditos u obras vinculadas.'
+                          : 'Consultarás nombre, tipo y otros nombres del perfil. No incluye biografía o integrantes.'
                 }}
+            </p>
+            <p v-else-if="invitation.projection === 'tracks'">
+                Consultarás el resumen y la lista completa de pistas, con disco,
+                posición, título y versión capturados. No abre grabaciones,
+                obras, perfiles ni archivos relacionados.
             </p>
             <p v-else-if="invitation.projection === 'credits'">
                 {{
@@ -44,7 +51,9 @@ const form = useForm({ confirmation: false });
                 Consultarás la metadata completa{{
                     catalogKind === 'artist_profile'
                         ? ', biografía e integrantes'
-                        : ' y créditos'
+                        : catalogKind === 'release'
+                          ? ' y lista de pistas'
+                          : ' y créditos'
                 }}. Editar requiere membership activa, capacidad y alcance sobre
                 este registro. No habilita recursos relacionados.
             </p>

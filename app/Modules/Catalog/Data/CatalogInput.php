@@ -14,11 +14,18 @@ final class CatalogInput
 {
     public static function fields(CatalogKind $kind): array
     {
+        if ($kind === CatalogKind::Release) {
+            return ReleaseInput::fields();
+        }
+
         return $kind === CatalogKind::Recording ? ['title', 'version_name', 'duration_ms', 'isrc', 'explicit', 'version', 'contributors', 'work_ids'] : ['name', 'kind', 'aliases', 'bio', 'version', 'members'];
     }
 
     public static function rules(User $actor, Tenant $tenant, CatalogKind $kind, ?Model $record): array
     {
+        if ($kind === CatalogKind::Release) {
+            return ReleaseInput::rules($actor, $tenant, $record);
+        }
         $memberships = app(WorkspaceAccess::class);
         $items = $kind === CatalogKind::Recording ? 'contributors' : 'members';
         $table = $kind === CatalogKind::Recording ? 'recording_contributors' : 'artist_profile_parties';
@@ -47,6 +54,9 @@ final class CatalogInput
 
     public static function validate(User $actor, Tenant $tenant, CatalogKind $kind, ?Model $record, array $values): array
     {
+        if ($kind === CatalogKind::Release) {
+            return ReleaseInput::validate($actor, $tenant, $record, $values);
+        }
         foreach (['title', 'name', 'version_name', 'isrc'] as $field) {
             if (is_string($values[$field] ?? null)) {
                 $values[$field] = trim($values[$field]);

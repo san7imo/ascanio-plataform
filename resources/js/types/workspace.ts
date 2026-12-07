@@ -3,6 +3,7 @@ export type Workspace = {
     name: string;
     locale: string;
     timezone: string;
+    can_view_releases: boolean;
     can_view_recordings: boolean;
     can_view_artists: boolean;
     can_view_works: boolean;

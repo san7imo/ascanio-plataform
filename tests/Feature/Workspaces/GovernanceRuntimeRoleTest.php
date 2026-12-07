@@ -5,6 +5,7 @@ namespace Tests\Feature\Workspaces;
 use App\Models\User;
 use App\Modules\Catalog\Actions\SaveArtistProfile;
 use App\Modules\Catalog\Actions\SaveRecording;
+use App\Modules\Catalog\Actions\SaveRelease;
 use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Catalog\Data\CatalogKind;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
@@ -53,10 +54,10 @@ class GovernanceRuntimeRoleTest extends TestCase
             }
             $migration->unprepared("GRANT CONNECT ON DATABASE ascanio_test TO {$role}; GRANT USAGE ON SCHEMA public TO {$role}");
             // Current application tables, not a grant on all future business data.
-            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties';
+            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
             $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -129,9 +130,20 @@ class GovernanceRuntimeRoleTest extends TestCase
             $this->actingAs($recipient)->get(route('shared-recordings.show', $catalogGrant))->assertOk();
             $this->assertDatabaseCount('recording_revisions', 1);
             $this->assertDatabaseCount('artist_profile_revisions', 1);
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
+            $release = app(SaveRelease::class)->execute($actor, $tenant, null, ['title' => 'Runtime release', 'tracks' => [['recording_id' => $recording->id, 'disc_number' => 1, 'position' => 1]]]);
+            app(SaveRelease::class)->execute($actor, $tenant, $release->id, ['title' => 'Updated runtime release', 'version' => 1]);
+            $releaseProof = $this->proofFor($actor);
+            $releaseInvite = app(ShareCatalogResource::class)->invite($actor, $tenant, CatalogKind::Release, $release->id, $recipient->email, 'tracks', 7, $releaseProof);
+            $releaseGrant = app(AcceptResourceInvitation::class)->execute($recipient, ['id' => $releaseInvite->id, 'hash' => $releaseInvite->token_hash, 'until' => time() + 3600]);
+            $this->actingAs($recipient)->get(route('shared-releases.show', $releaseGrant))->assertOk();
+            $this->assertDatabaseCount('release_revisions', 2);
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                "UPDATE release_revisions SET snapshot = '{}'", 'DELETE FROM release_revisions', 'TRUNCATE release_revisions',
+                'ALTER TABLE release_revisions DISABLE TRIGGER release_revision_immutable',
+                'UPDATE resource_grants SET release_id = NULL',
                 "UPDATE recording_revisions SET snapshot = '{}'", 'DELETE FROM recording_revisions', 'TRUNCATE recording_revisions',
                 "UPDATE artist_profile_revisions SET snapshot = '{}'", 'DELETE FROM artist_profile_revisions', 'TRUNCATE artist_profile_revisions',
                 'ALTER TABLE recording_revisions DISABLE TRIGGER recording_revision_immutable',

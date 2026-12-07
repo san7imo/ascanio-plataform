@@ -4,6 +4,7 @@
 use App\Models\User;
 use App\Modules\Catalog\Actions\SaveArtistProfile;
 use App\Modules\Catalog\Actions\SaveRecording;
+use App\Modules\Catalog\Actions\SaveRelease;
 use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\Documents\Models\DocumentVersion;
@@ -84,6 +85,12 @@ try {
             $record = $app->make(SaveArtistProfile::class)->execute($user, $tenant, $value, ['name' => 'Perfil concurrente '.$worker, 'kind' => 'group', 'aliases' => [], 'members' => [], 'version' => 1]);
         }
         echo json_encode(['result' => 'ok', 'id' => $record->id]);
+    } elseif ($operation === 'edit-release') {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $tracks = DB::table('release_recordings')->where('tenant_id', $targetId)->where('release_id', $value)->get(['id', 'recording_id', 'disc_number', 'position'])->map(fn ($t) => ['id' => $t->id, 'recording_id' => $t->recording_id, 'disc_number' => 2, 'position' => 1])->all();
+        $release = $app->make(SaveRelease::class)->execute($user, $tenant, $value, ['title' => 'Release concurrente '.$worker, 'version' => 1, 'tracks' => $tracks]);
+        echo json_encode(['result' => 'ok', 'id' => $release->id]);
     } elseif ($operation === 'edit-work') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());

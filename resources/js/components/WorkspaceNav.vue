@@ -4,6 +4,7 @@ import { index as artists } from '@/routes/artists';
 import { index as documents } from '@/routes/documents';
 import { index as parties } from '@/routes/parties';
 import { index as recordings } from '@/routes/recordings';
+import { index as releases } from '@/routes/releases';
 import { index as works } from '@/routes/works';
 import { index, invitations, members, roles, show } from '@/routes/workspaces';
 import type { Workspace } from '@/types/workspace';
@@ -28,6 +29,12 @@ defineProps<{ workspace: Workspace }>();
             :href="recordings(workspace.id)"
             class="underline"
             >Grabaciones</Link
+        >
+        <Link
+            v-if="workspace.can_view_releases"
+            :href="releases(workspace.id)"
+            class="underline"
+            >Lanzamientos</Link
         >
         <Link
             v-if="workspace.can_view_artists"

@@ -25,7 +25,7 @@ class CatalogSharingController extends Controller
 
     public function store(Request $request, Tenant $workspace, string $resource, string $catalog_kind, ShareCatalogResource $action)
     {
-        $data = $request->validate(['email' => ['required', 'email', 'max:254'], 'projection' => ['required', 'in:summary,credits,editor'], 'days' => ['required', 'integer', 'between:1,14'], 'password' => ['required', 'string'], 'code' => ['required', 'digits:6'], 'tenant_id' => ['prohibited'], 'user_id' => ['prohibited'], 'capability' => ['prohibited'], 'resource_id' => ['prohibited'], 'recording_id' => ['prohibited'], 'artist_profile_id' => ['prohibited'], 'catalog_kind' => ['prohibited']]);
+        $data = $request->validate(['email' => ['required', 'email', 'max:254'], 'projection' => ['required', 'in:summary,'.CatalogKind::from($catalog_kind)->disclosure().',editor'], 'days' => ['required', 'integer', 'between:1,14'], 'password' => ['required', 'string'], 'code' => ['required', 'digits:6'], 'tenant_id' => ['prohibited'], 'user_id' => ['prohibited'], 'capability' => ['prohibited'], 'resource_id' => ['prohibited'], 'release_id' => ['prohibited'], 'recording_id' => ['prohibited'], 'artist_profile_id' => ['prohibited'], 'catalog_kind' => ['prohibited']]);
         $action->invite($request->user(), $workspace, CatalogKind::from($catalog_kind), $resource, $data['email'], $data['projection'], (int) $data['days'], new SensitiveProof($data['password'], $data['code']));
 
         return back()->with('status', 'Invitación creada. Revisa el estado de entrega.');

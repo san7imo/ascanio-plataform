@@ -66,7 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::get('resource-invitations/review/current', [ResourceInvitationClaimController::class, 'review'])->name('resource-invitations.review');
         Route::post('resource-invitations/accept/current', [ResourceInvitationClaimController::class, 'accept'])->middleware('throttle:10,1')->name('resource-invitations.accept');
-        foreach (['recordings' => 'recording', 'artists' => 'artist_profile'] as $prefix => $kind) {
+        foreach (['recordings' => 'recording', 'artists' => 'artist_profile', 'releases' => 'release'] as $prefix => $kind) {
             Route::get('shared-'.$prefix, [SharedCatalogController::class, 'index'])->defaults('catalog_kind', $kind)->name('shared-'.$prefix.'.index');
             Route::get('shared-'.$prefix.'/{grant}', [SharedCatalogController::class, 'show'])->whereUuid('grant')->defaults('catalog_kind', $kind)->name('shared-'.$prefix.'.show');
         }
@@ -84,7 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware(ResolveWorkspace::class)->group(function () {
         Route::middleware('cache.headers:private;no_store')->group(function () {
-            foreach (['recordings' => 'recording', 'artists' => 'artist_profile'] as $prefix => $kind) {
+            foreach (['recordings' => 'recording', 'artists' => 'artist_profile', 'releases' => 'release'] as $prefix => $kind) {
                 $controller = CatalogController::class;
                 $sharing = CatalogSharingController::class;
                 Route::get($prefix, [$controller, 'index'])->defaults('catalog_kind', $kind)->name($prefix.'.index');

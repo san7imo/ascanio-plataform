@@ -18,6 +18,8 @@ class WorkMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove the C3 dependency before reconstructing this historical schema.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         // Reconstruct the pre-C2 baseline for this historical upgrade.
         $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
