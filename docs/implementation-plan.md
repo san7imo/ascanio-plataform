@@ -3,7 +3,7 @@
 Fecha de auditoría: 14 de noviembre de 2026. Base revisada: `origin/main` en `b345691`.
 Decisión: conservar el roadmap del README, ajustar sus dependencias y ejecutarlo mediante las entregas de este documento. Este plan documenta trabajo futuro; no acredita su implementación ni autoriza despliegues.
 
-Actualización D1: 21 de noviembre de 2026. Base de entrega: `1c4a088`, con P1 integrada mediante [PR #10](https://github.com/san7imo/ascanio-plataform/pull/10). La [auditoría previa](implementation/repository-audit-2026-11-15.md) conserva el corte anterior a F2; su borrador local fue revisado y completado en [la entrega F2](implementation/f2-workspace-governance.md). Las secciones 1–3 conservan el diagnóstico inicial; el estado vigente es:
+Actualización D1: 21 de noviembre de 2026. Base de entrega: `1c4a088`, con P1 integrada mediante [PR #10](https://github.com/san7imo/ascanio-plataform/pull/10). La [auditoría previa](implementation/repository-audit-2026-11-15.md) conserva el corte anterior a F2; su borrador local fue revisado y completado en [la entrega F2](implementation/f2-workspace-governance.md). Las secciones 1–3 conservan el diagnóstico inicial. Estado vigente actualizado al 7 de diciembre de 2026 (America/Bogota):
 
 | Entrega | Estado vigente | Evidencia / siguiente paso |
 |---|---|---|
@@ -16,13 +16,15 @@ Actualización D1: 21 de noviembre de 2026. Base de entrega: `1c4a088`, con P1 i
 | P1 | Integrado | [PR #10](https://github.com/san7imo/ascanio-plataform/pull/10); regresión incluida en D1 |
 | D1 | Integrado mediante [PR #11](https://github.com/san7imo/ascanio-plataform/pull/11), merge 06f3c34 | [Versiones privadas, cuarentena, descarga y límites](implementation/d1-private-documents.md); 165 pruebas / 1801 aserciones; cargas reales deshabilitadas y O1 pendiente |
 | G1 | Integrado mediante PR #12, merge aca2ad7 | [PR #12](https://github.com/san7imo/ascanio-plataform/pull/12); 181 pruebas / 2126 aserciones y CI PHP 8.3/8.4 aprobados en su entrega; regresión incluida en PUB1.4 |
-| PUB0 | Completado: inspección de lectura, inventario y capturas | [Referencias fechadas](references/ascaniopub/README.md), rutas, capturas desktop/móvil y decisión de conservar compra actual |
-| PUB1 | En ejecución: PUB1.1–PUB1.3 integrados (PRs #14/#15, main cf8944e); PUB1.4 preparado en rama | Dieciséis páginas locales para revisión; [avance y siguiente paso](implementation/pub1-public-site.md#tercera-entrega-pub14--contacto-productos-y-legales). PUB1.5 pendiente |
-| PUB2–PUB3 | Pendientes | Integración de recorridos y validación completa según §4.1; sin nuevo motor de comercio |
+| PUB0 | Completado: inspección de lectura, inventario y capturas | [Referencias fechadas](references/ascaniopub/README.md); decisión comercial inicial sustituida por ADR 0003: presentación visual sin compra |
+| PUB1 | Integrado: PUB1.1–PUB1.5, PRs #14–#16 | Presentación visual aceptada para esta etapa; [alcance vigente ADR 0003](adr/0003-public-visual-scope-and-core-priority.md), sin compra ni publicación |
+| PUB2–PUB3 | Diferidos por ADR 0003 | No bloquean catálogo; solo una tarea futura autoriza retomarlos. Sin integración de compra ni comercio |
+| C1 | Integrado, PR #17, main d8e5fec | [Entrega C1](implementation/c1-works.md); CI PHP 8.3/8.4 y auditorías aprobados antes del merge |
+| C2 | Validado localmente, pendiente de revisión/integración | [Grabaciones y perfiles artísticos](implementation/c2-recordings-artists.md); 247 pruebas / 4408 aserciones en la regresión completa y 14 vistas de navegador; sin audio/archivos reales |
 | O0 / O1 | Pendientes de evidencia técnica | Titular aportó PHP CLI/extensiones por SSH; faltan cuota/inodos, endpoints de servicios, ruta privada, escáner y operación medidos. [Preparación O1](operations/documents-readiness.md) |
-| Resto de hitos 2–6 | Diseño objetivo | Parties/Documents/G1 integrados y fachada pública en implementación; catálogo y módulos musicales posteriores siguen pendientes |
+| Resto de hitos 2–6 | Diseño objetivo | Siguiente: C3 (Release/ocurrencias ordenadas) tras integrar C2; luego P2. Rights/contratos/Registration mantienen sus decisiones y dependencias |
 
-Actualización de alcance público: 22 de noviembre de 2026 UTC. Por instrucción del titular se incorpora la réplica institucional de ascaniopub.com, conforme al [ADR 0002](adr/0002-public-institutional-site.md) y al [inventario con capturas](references/ascaniopub/README.md). La elección comercial es replicar páginas de productos y **conservar la compra actual**, sin carrito/pagos propios. La referencia y el plan se integraron mediante PR #13 en f732ecb. PUB1.1–PUB1.3 se integraron mediante PRs #14/#15, main cf8944e; PUB1.4 implementa localmente contacto, tienda, productos y legales y espera revisión. No se publica la réplica.
+**Antecedente histórico, sustituido por ADR 0003:** actualización de alcance público del 22 de noviembre de 2026 UTC. Por instrucción del titular se incorpora la réplica institucional de ascaniopub.com, conforme al [ADR 0002](adr/0002-public-institutional-site.md) y al [inventario con capturas](references/ascaniopub/README.md). La elección comercial es replicar páginas de productos y **conservar la compra actual**, sin carrito/pagos propios. La referencia y el plan se integraron mediante PR #13 en f732ecb. PUB1.1–PUB1.3 se integraron mediante PRs #14/#15, main cf8944e; PUB1.4 implementa localmente contacto, tienda, productos y legales y espera revisión. No se publica la réplica.
 
 Actualización del orden ejecutable: 21 de noviembre de 2026 (America/Bogota). El estado de integración se contrastó con los PRs abiertos; las fechas UTC de las referencias se conservan. El detalle inmediato de PUB1 está en su [paquete de implementación](implementation/pub1-public-site.md).
 
@@ -307,16 +309,16 @@ Coedición/sincronización entre workspaces no es una decisión pendiente para p
 
 ## 12. Orden de ejecución y siguiente entrega
 
-**La revisión visual local está aceptada y se retoma C1.** Main b8257d3 integra PUB1.1–PUB1.5 mediante PRs #14–#16, con CI PHP 8.3/8.4 aprobado antes del merge de #16. [ADR 0003](adr/0003-public-visual-scope-and-core-priority.md) sustituye la decisión de conservar compra y la prioridad pública. C1 se implementa en feat/catalog-works conforme a su [paquete y límites](implementation/c1-works.md). No se declara publicación ni se habilitan archivos reales.
+**C1 integrado; C2 validado localmente y en revisión.** Main d8e5fec integra C1 mediante [PR #17](https://github.com/san7imo/ascanio-plataform/pull/17), con CI PHP 8.3/8.4 y auditorías aprobados antes del merge. La rama feat/catalog-recordings-artists entrega [C2](implementation/c2-recordings-artists.md): metadata de grabaciones, relación N:M con obras, créditos y perfiles artísticos, sin audio. La regresión completa local pasó 247 pruebas / 4408 aserciones y se revisaron 14 vistas de navegador. El siguiente paquete es C3, después de revisar/integrar C2. [ADR 0003](adr/0003-public-visual-scope-and-core-priority.md) mantiene la fachada visual aceptada, sin conservar compra ni bloquear el core. No se declara publicación ni se habilitan archivos reales.
 
 ### 12.1. Secuencia de trabajo
 
 | Orden | Trabajo | Resultado que habilita el siguiente paso |
 |---|---|---|
-| 1 | Integrado: Foundation, P1, D1 y G1; fachada PUB1, PRs #14–#16 | Base main b8257d3; presentación visual aceptada para esta etapa. Sin integración comercial ni cambios de producción |
-| 2 | C1 — Work/composición y créditos locales, en ejecución | Obras sin grabación/identificadores obligatorios; historial, scope de edición, grants e invitaciones tipados sobre Work, proyecciones y revocación comprobadas |
-| 3 | C2 — Recording y relación N:M con Work; ArtistProfile | Una obra admite varias grabaciones y viceversa, con créditos y custodia coherentes |
-| 4 | C3 — Release y ocurrencias ordenadas | Recording reutilizable con orden por disco/posición y FKs coherentes por tenant |
+| 1 | Integrado: Foundation, P1, D1 y G1; fachada PUB1, PRs #14–#16 | Presentación visual aceptada para esta etapa. Sin integración comercial ni cambios de producción |
+| 2 | Integrado: C1 — Work/composición y créditos locales, PR #17 | Obras sin grabación/identificadores obligatorios; historial, scope de edición, grants e invitaciones tipados sobre Work, proyecciones y revocación comprobadas |
+| 3 | C2 validado localmente, pendiente de revisión/integración | Recording–Work N:M, créditos y ArtistProfile con grants tipados y sin propagación a recursos relacionados; metadata sin archivos |
+| 4 | Siguiente tras C2: C3 — Release y ocurrencias ordenadas | Recording reutilizable con orden por disco/posición y FKs coherentes por tenant |
 | 5 | P2 y después R1–R3 | Representación/evidencia separada de autorización; derechos/splits con base y alcance explícitos |
 | 6 | K1–K3 y T1–T3 cuando existan sus decisiones | Contratos/firma con contenido/proveedor y Registration/CWR con receptor/perfil oficial. El roadmap no autoriza implementarlos anticipadamente |
 | Diferido | PUB2/PUB3 y publicación | Solo si se solicita después; no conservar compra ni crear carrito/pagos, integrar WordPress o bloquear C1 |

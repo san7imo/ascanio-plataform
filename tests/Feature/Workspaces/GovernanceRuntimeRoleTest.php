@@ -3,11 +3,15 @@
 namespace Tests\Feature\Workspaces;
 
 use App\Models\User;
+use App\Modules\Catalog\Actions\SaveArtistProfile;
+use App\Modules\Catalog\Actions\SaveRecording;
 use App\Modules\Catalog\Actions\SaveWork;
+use App\Modules\Catalog\Data\CatalogKind;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\IdentityAccess\Actions\AcceptResourceInvitation;
 use App\Modules\IdentityAccess\Actions\CreateTeamInvitation;
 use App\Modules\IdentityAccess\Actions\SaveRole;
+use App\Modules\IdentityAccess\Actions\ShareCatalogResource;
 use App\Modules\IdentityAccess\Actions\ShareDocumentVersion;
 use App\Modules\IdentityAccess\Actions\ShareWork;
 use App\Modules\IdentityAccess\TenantContext;
@@ -49,10 +53,10 @@ class GovernanceRuntimeRoleTest extends TestCase
             }
             $migration->unprepared("GRANT CONNECT ON DATABASE ascanio_test TO {$role}; GRANT USAGE ON SCHEMA public TO {$role}");
             // Current application tables, not a grant on all future business data.
-            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors';
+            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
             $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -116,9 +120,22 @@ class GovernanceRuntimeRoleTest extends TestCase
             $workGrant = app(AcceptResourceInvitation::class)->execute($recipient, ['id' => $workInvite->id, 'hash' => $workInvite->token_hash, 'until' => time() + 3600]);
             $this->actingAs($recipient)->get(route('shared-works.show', $workGrant))->assertOk();
             $this->assertDatabaseCount('work_revisions', 1);
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
+            $profile = app(SaveArtistProfile::class)->execute($actor, $tenant, null, ['name' => 'Runtime group', 'kind' => 'group', 'aliases' => [], 'members' => [['tenant_party_id' => $party->id]]]);
+            $recording = app(SaveRecording::class)->execute($actor, $tenant, null, ['title' => 'Runtime recording', 'work_ids' => [$work->id], 'contributors' => [['tenant_party_id' => $party->id, 'role_code' => 'producer', 'artist_profile_id' => $profile->id]]]);
+            $catalogProof = $this->proofFor($actor);
+            $catalogInvite = app(ShareCatalogResource::class)->invite($actor, $tenant, CatalogKind::Recording, $recording->id, $recipient->email, 'credits', 7, $catalogProof);
+            $catalogGrant = app(AcceptResourceInvitation::class)->execute($recipient, ['id' => $catalogInvite->id, 'hash' => $catalogInvite->token_hash, 'until' => time() + 3600]);
+            $this->actingAs($recipient)->get(route('shared-recordings.show', $catalogGrant))->assertOk();
+            $this->assertDatabaseCount('recording_revisions', 1);
+            $this->assertDatabaseCount('artist_profile_revisions', 1);
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                "UPDATE recording_revisions SET snapshot = '{}'", 'DELETE FROM recording_revisions', 'TRUNCATE recording_revisions',
+                "UPDATE artist_profile_revisions SET snapshot = '{}'", 'DELETE FROM artist_profile_revisions', 'TRUNCATE artist_profile_revisions',
+                'ALTER TABLE recording_revisions DISABLE TRIGGER recording_revision_immutable',
+                'ALTER TABLE artist_profile_revisions DISABLE TRIGGER artist_revision_immutable',
                 "UPDATE work_revisions SET snapshot = '{}'", 'DELETE FROM work_revisions', 'TRUNCATE work_revisions',
                 'ALTER TABLE work_revisions DISABLE TRIGGER work_revision_immutable',
                 "UPDATE contributor_roles SET name = 'Forged'",

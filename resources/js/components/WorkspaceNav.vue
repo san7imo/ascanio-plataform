@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { index as artists } from '@/routes/artists';
 import { index as documents } from '@/routes/documents';
 import { index as parties } from '@/routes/parties';
+import { index as recordings } from '@/routes/recordings';
 import { index as works } from '@/routes/works';
 import { index, invitations, members, roles, show } from '@/routes/workspaces';
 import type { Workspace } from '@/types/workspace';
@@ -20,6 +22,18 @@ defineProps<{ workspace: Workspace }>();
             :href="works(workspace.id)"
             class="underline"
             >Obras</Link
+        >
+        <Link
+            v-if="workspace.can_view_recordings"
+            :href="recordings(workspace.id)"
+            class="underline"
+            >Grabaciones</Link
+        >
+        <Link
+            v-if="workspace.can_view_artists"
+            :href="artists(workspace.id)"
+            class="underline"
+            >Perfiles artísticos</Link
         >
         <Link
             v-if="workspace.can_view_documents"

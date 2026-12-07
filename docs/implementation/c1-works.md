@@ -1,6 +1,6 @@
 # C1 — Obras y créditos de composición
 
-Estado al 7 de diciembre de 2026: implementado localmente, pendiente de revisión/integración del PR de C1.
+Estado al 7 de diciembre de 2026: integrado mediante [PR #17](https://github.com/san7imo/ascanio-plataform/pull/17), main d8e5fec. CI PHP 8.3/8.4 y auditoría de dependencias aprobados antes del merge. Los checks de entrega inferiores conservan su corte de C1; C2 tiene su [entrega separada](c2-recordings-artists.md).
 Base: main b8257d3 (PR #16 integrado). Trabajo acotado a C1; C2/C3, Rights,
 porcentajes, firma y CWR no forman parte de esta entrega. ADR 0003 retoma el core
 sin integrar compra WordPress ni condicionar catálogo a PUB2/PUB3.
@@ -149,5 +149,5 @@ cambios de hosting. Las nuevas altas conservan el estado draft desde su primer s
   tipográfico de QA descrito. Revisión de tres capturas de viewport.
 - Enlaces/fences Markdown, hashes de muestras y git diff --check revisados.
 
-PHP 8.3 se deja a la matriz de CI, no se declara ejecutado localmente. La entrega
-sigue pendiente de revisión/integración; no se declara C2 ni despliegue terminado.
+PHP 8.3 se comprobó en la matriz remota de CI, no localmente. La integración
+de C1 no declara C2 ni despliegue terminado.

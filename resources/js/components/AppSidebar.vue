@@ -14,7 +14,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as sharedArtists } from '@/routes/shared-artists';
 import { index as sharedDocuments } from '@/routes/shared-documents';
+import { index as sharedRecordings } from '@/routes/shared-recordings';
 import { index as sharedWorks } from '@/routes/shared-works';
 import { index as workspaces } from '@/routes/workspaces';
 import type { NavItem } from '@/types';
@@ -31,6 +33,12 @@ const mainNavItems: NavItem[] = [
         icon: Building2,
     },
     { title: 'Obras compartidas', href: sharedWorks(), icon: Building2 },
+    {
+        title: 'Grabaciones compartidas',
+        href: sharedRecordings(),
+        icon: Building2,
+    },
+    { title: 'Perfiles compartidos', href: sharedArtists(), icon: Building2 },
     { title: 'Mis espacios', href: workspaces(), icon: Building2 },
 ];
 </script>

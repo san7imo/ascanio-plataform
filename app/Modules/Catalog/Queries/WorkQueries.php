@@ -77,7 +77,7 @@ class WorkQueries
         }
 
         return ['parties' => $choices->all(),
-            'roles' => DB::table('contributor_roles')->orderBy('name')->get(['code', 'name'])->all()];
+            'roles' => DB::table('contributor_roles')->where('context', 'work')->orderBy('name')->get(['code', 'name'])->all()];
     }
 
     public function revisions(User $actor, Tenant $tenant, Work $work): LengthAwarePaginator

@@ -19,6 +19,8 @@ class PartyMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Reconstruct the pre-C2 baseline for this historical upgrade.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         // Reconstruct the pre-C1 baseline before exercising this historical upgrade.
         $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;

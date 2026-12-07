@@ -2,6 +2,8 @@
 
 // Subprocess harness for synthetic PostgreSQL races. Never read a real database.
 use App\Models\User;
+use App\Modules\Catalog\Actions\SaveArtistProfile;
+use App\Modules\Catalog\Actions\SaveRecording;
 use App\Modules\Catalog\Actions\SaveWork;
 use App\Modules\Documents\Actions\UploadDocumentVersion;
 use App\Modules\Documents\Models\DocumentVersion;
@@ -73,6 +75,15 @@ try {
             'expected_version' => $operation === 'append-document' ? 1 : null,
         ], UploadedFile::fake()->createWithContent('race.txt', str_repeat('x', 60)));
         echo json_encode(['result' => 'ok', 'id' => $version->id]);
+    } elseif (in_array($operation, ['edit-recording', 'edit-artist'], true)) {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        if ($operation === 'edit-recording') {
+            $record = $app->make(SaveRecording::class)->execute($user, $tenant, $value, ['title' => 'Grabación concurrente '.$worker, 'contributors' => [], 'version' => 1]);
+        } else {
+            $record = $app->make(SaveArtistProfile::class)->execute($user, $tenant, $value, ['name' => 'Perfil concurrente '.$worker, 'kind' => 'group', 'aliases' => [], 'members' => [], 'version' => 1]);
+        }
+        echo json_encode(['result' => 'ok', 'id' => $record->id]);
     } elseif ($operation === 'edit-work') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
