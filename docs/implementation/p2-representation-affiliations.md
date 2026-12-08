@@ -1,6 +1,6 @@
 # P2 — Representación, afiliaciones y evidencia
 
-Estado: implementación local, 7 de diciembre de 2026 (America/Bogota).
+Estado al 7 de diciembre de 2026 (America/Bogota): integrado mediante [PR #20](https://github.com/san7imo/ascanio-plataform/pull/20), main 9b131a9, con CI PHP 8.3/8.4 y auditorías aprobados antes del merge. Este documento conserva el corte funcional de P2; el siguiente paquete es [R1-A](r1-composition-ownership.md).
 Base main a087f7f, C3 integrado mediante PR #19 con CI PHP 8.3/8.4 aprobado.
 
 ## Aceptación y decisiones de alcance
@@ -161,7 +161,7 @@ concurrencia, nombres capturados, rollback de auditoría, fechas/estado/FKs,
 revisiones/pivotes inmutables y conjunto exacto al commit, evidencia por versión,
 descarga independiente/revocable, archivos no disponibles, upgrade y runtime.
 
-Después de revisar/integrar P2 corresponde definir el paquete R1: naturaleza,
+Después de integrar P2 corresponde preparar el paquete R1: naturaleza,
 base, derecho, territorio, vigencia, evidencia y prerrequisitos de activación.
 P2 no resuelve esas decisiones ni autoriza inferir porcentajes, mandatos, firma
 o CWR. El hito 2 conserva su pendiente operativo D1/O1 y no declara producción.
@@ -179,6 +179,5 @@ o CWR. El hito 2 conserva su pendiente operativo D1/O1 y no declara producción.
 - 12 vistas Chrome con datos sintéticos, tres muestras de viewport inspeccionadas,
   hashes de evidencia, enlaces/fences Markdown y git diff --check revisados.
 
-PHP 8.3 corresponde a la matriz de CI del PR; no se ejecutó localmente. P2 queda
-pendiente de revisión/integración; O0/O1, datos/archivos reales y verificación
+PHP 8.3 se comprobó en la matriz remota del PR, no localmente. P2 está integrado; O0/O1, datos/archivos reales y verificación
 jurídica siguen pendientes. No se ha desplegado ni comprado ningún servicio.
