@@ -3,6 +3,8 @@ import { Link } from '@inertiajs/vue3';
 import { index as artists } from '@/routes/artists';
 import { index as documents } from '@/routes/documents';
 import { index as parties } from '@/routes/parties';
+import { index as affiliations } from '@/routes/party-affiliations';
+import { index as relationships } from '@/routes/party-relationships';
 import { index as recordings } from '@/routes/recordings';
 import { index as releases } from '@/routes/releases';
 import { index as works } from '@/routes/works';
@@ -53,6 +55,18 @@ defineProps<{ workspace: Workspace }>();
             :href="parties(workspace.id)"
             class="underline"
             >Contrapartes</Link
+        >
+        <Link
+            v-if="workspace.can_view_relationships"
+            :href="relationships(workspace.id)"
+            class="underline"
+            >Relaciones</Link
+        >
+        <Link
+            v-if="workspace.can_view_affiliations"
+            :href="affiliations(workspace.id)"
+            class="underline"
+            >Afiliaciones</Link
         >
         <Link
             v-if="workspace.can_view_members"

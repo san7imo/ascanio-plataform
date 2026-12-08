@@ -39,7 +39,7 @@ class RecordingArtistMigrationTest extends TestCase
     public function test_pristine_c2_rolls_back_and_reapplies_without_dropping_c1_g1_or_their_role_catalog(): void
     {
         // Remove C3 first, then exercise the historical C2 rollback/upgrade.
-        $this->artisan('migrate:rollback', ['--step' => 2])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 3])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('recordings'));
         $this->assertFalse(Schema::hasTable('artist_profiles'));
         $this->assertTrue(Schema::hasTable('works'));
@@ -67,7 +67,7 @@ class RecordingArtistMigrationTest extends TestCase
         $history = DB::table('work_revisions')->orderBy('id')->get()->toJson();
         $epoch = $tenant->memberships()->where('user_id', $owner->id)->sole()->access_version;
         // Remove C3 first, then exercise the historical C2 rollback/upgrade.
-        $this->artisan('migrate:rollback', ['--step' => 2])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 3])->assertSuccessful();
         $before = DB::table('resource_grants')->where('id', $grant->id)->sole();
         $this->artisan('migrate')->assertSuccessful();
         $this->assertSame($history, DB::table('work_revisions')->orderBy('id')->get()->toJson());
@@ -81,7 +81,7 @@ class RecordingArtistMigrationTest extends TestCase
         $this->assertSame(8, DB::table('role_permissions')->whereIn('permission_id', $permissions)->count());
         $this->assertSame(0, DB::table('membership_roles as mr')->join('role_permissions as rp', 'rp.role_id', '=', 'mr.role_id')->where('mr.membership_id', $ordinary->id)->whereIn('rp.permission_id', $permissions)->count());
         try {
-            $this->artisan('migrate:rollback', ['--step' => 2])->run();
+            $this->artisan('migrate:rollback', ['--step' => 3])->run();
             $this->fail('Upgrade provenance must survive.');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('history must be preserved', $e->getMessage());
