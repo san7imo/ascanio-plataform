@@ -22,9 +22,10 @@ Actualización D1: 21 de noviembre de 2026. Base de entrega: `1c4a088`, con P1 i
 | C1 | Integrado, PR #17, main d8e5fec | [Entrega C1](implementation/c1-works.md); CI PHP 8.3/8.4 y auditorías aprobados antes del merge |
 | C2 | Integrado, PR #18, main a6d82f2 | [Grabaciones y perfiles artísticos](implementation/c2-recordings-artists.md); CI PHP 8.3/8.4 y auditorías aprobados antes del merge |
 | C3 | Integrado, PR #19, main a087f7f | [Releases y ocurrencias ordenadas](implementation/c3-releases.md); CI PHP 8.3/8.4 y auditorías aprobados antes del merge |
-| P2 | Núcleo declarativo validado localmente, pendiente de revisión/integración | [Relaciones, afiliaciones y evidencia](implementation/p2-representation-affiliations.md); permisos privados, conjuntos de evidencia inmutables, runtime restringido y 12 vistas de navegador; sin verificación de facultad legal ni activación |
+| P2 | Integrado, PR #20, main 9b131a9 | [Relaciones, afiliaciones y evidencia](implementation/p2-representation-affiliations.md); CI PHP 8.3/8.4 y auditorías aprobados antes del merge; sin verificación de facultad legal |
+| R1-A | Primer perfil definido; implementación pendiente | [ADR 0004](adr/0004-first-composition-ownership-profile.md) y [paquete R1-A](implementation/r1-composition-ownership.md): titularidad general de composición, base 100%, revisión documental interna, confirmación/activación y revisor distinto |
 | O0 / O1 | Pendientes de evidencia técnica | Titular aportó PHP CLI/extensiones por SSH; faltan cuota/inodos, endpoints de servicios, ruta privada, escáner y operación medidos. [Preparación O1](operations/documents-readiness.md) |
-| Resto de hitos 2–6 | Diseño objetivo | Siguiente: definir R1 tras integrar P2. Rights/contratos/Registration mantienen sus decisiones y dependencias |
+| Resto de hitos 2–6 | Diseño objetivo | Siguiente: implementar R1-A según el perfil acordado; el resto de R1 continúa pendiente. Rights/contratos/Registration mantienen sus decisiones y dependencias |
 
 **Antecedente histórico, sustituido por ADR 0003:** actualización de alcance público del 22 de noviembre de 2026 UTC. Por instrucción del titular se incorpora la réplica institucional de ascaniopub.com, conforme al [ADR 0002](adr/0002-public-institutional-site.md) y al [inventario con capturas](references/ascaniopub/README.md). La elección comercial es replicar páginas de productos y **conservar la compra actual**, sin carrito/pagos propios. La referencia y el plan se integraron mediante PR #13 en f732ecb. PUB1.1–PUB1.3 se integraron mediante PRs #14/#15, main cf8944e; PUB1.4 implementa localmente contacto, tienda, productos y legales y espera revisión. No se publica la réplica.
 
@@ -311,7 +312,7 @@ Coedición/sincronización entre workspaces no es una decisión pendiente para p
 
 ## 12. Orden de ejecución y siguiente entrega
 
-**C3 integrado; P2 declarativo validado localmente y en revisión.** Main a087f7f integra C3 mediante [PR #19](https://github.com/san7imo/ascanio-plataform/pull/19), con CI PHP 8.3/8.4 y auditorías aprobados antes del merge. La rama feat/party-representation entrega [P2](implementation/p2-representation-affiliations.md): relaciones/afiliaciones privadas provisionales, alcance tipado, vigencias declaradas y evidencia exacta por revisión. No certifica representación ni concede acceso a recursos o documentos. Después de revisar/integrar P2 corresponde definir el paquete R1 con naturaleza/base/derecho/territorio/vigencia/evidencia y reglas de activación explícitas. [ADR 0003](adr/0003-public-visual-scope-and-core-priority.md) mantiene la fachada visual aceptada, sin compra ni prioridad sobre el core. O0/O1 y producción siguen pendientes.
+**P2 integrado; primer perfil R1-A definido y listo para implementación.** Main 9b131a9 integra P2 mediante [PR #20](https://github.com/san7imo/ascanio-plataform/pull/20), con CI PHP 8.3/8.4 y auditorías aprobados antes del merge. El titular eligió [titularidad general de composiciones](implementation/r1-composition-ownership.md), porcentajes sobre una base total del 100%, revisión documental interna sin firma obligatoria por defecto, confirmación/activación y revisor distinto de quienes preparan la versión. [ADR 0004](adr/0004-first-composition-ownership-profile.md) registra esas decisiones. Territorio, vigencia, fuentes y condiciones se indican expresamente en cada expediente; una condición pendiente bloquea. R1-A.1 entrega el núcleo privado y R1-A.2 completa revisión/activación; ambos son necesarios para cerrar este primer caso. Todavía no hay código Rights ni cierre del R1 general. O0/O1, archivos reales y producción siguen pendientes.
 
 ### 12.1. Secuencia de trabajo
 
@@ -321,9 +322,10 @@ Coedición/sincronización entre workspaces no es una decisión pendiente para p
 | 2 | Integrado: C1 — Work/composición y créditos locales, PR #17 | Obras sin grabación/identificadores obligatorios; historial, scope de edición, grants e invitaciones tipados sobre Work, proyecciones y revocación comprobadas |
 | 3 | Integrado: C2, PR #18 | Recording–Work N:M, créditos y ArtistProfile con grants tipados y sin propagación a recursos relacionados; metadata sin archivos |
 | 4 | Integrado: C3, PR #19 | Release con ocurrencias reutilizables, orden único por disco/posición, títulos capturados, historial/grants tipados; sin acceso a recursos relacionados |
-| 5 | P2 declarativo validado localmente, pendiente de revisión/integración | Relaciones/afiliaciones, facultades y vigencias declaradas, evidencia por versión; sin vínculo de cuenta, autoridad legal verificada o acceso automático |
-| 6 | Siguiente tras P2: definir R1; después R2/R3 | Precisar naturaleza, base, derecho, territorio, vigencia, evidencia y activación antes de implementar porcentajes o mandatos |
-| 7 | K1–K3 y T1–T3 cuando existan sus decisiones | Contratos/firma con contenido/proveedor y Registration/CWR con receptor/perfil oficial. El roadmap no autoriza implementarlos anticipadamente |
+| 5 | Integrado: P2, PR #20 | Relaciones/afiliaciones, facultades y vigencias declaradas, evidencia por versión; sin vínculo de cuenta, autoridad legal verificada o acceso automático |
+| 6 | Siguiente: R1-A.1 y R1-A.2, perfil acordado en ADR 0004 | Titularidad general de composición: borrador privado, porcentajes exactos, evidencia, revisión independiente y activación. No crea masters, autoría, administración o cobro ni cierra todo R1 |
+| 7 | Perfiles restantes R1; después R2/R3 | Definir cada naturaleza/base/derecho/territorio/vigencia/activación; no inferirlos del primer caso |
+| 8 | K1–K3 y T1–T3 cuando existan sus decisiones | Contratos/firma con contenido/proveedor y Registration/CWR con receptor/perfil oficial. El roadmap no autoriza implementarlos anticipadamente |
 | Diferido | PUB2/PUB3 y publicación | Solo si se solicita después; no conservar compra ni crear carrito/pagos, integrar WordPress o bloquear C1 |
 
 O0/O1 avanzan en paralelo y siguen condicionando despliegue y archivos reales. Se mantiene el desarrollo local con datos sintéticos. Las puertas de hitos 4–6 continúan vigentes.
