@@ -1,0 +1,48 @@
+import type { EvidenceVersion } from './connection';
+export interface OwnershipHolder {
+    tenant_party_id: string;
+    party_name: string;
+    party_version: number;
+    percentage: string | null;
+}
+export interface OwnershipSnapshot {
+    work_id: string;
+    work_title: string;
+    profile: string;
+    base: string;
+    base_percentage: string;
+    holders: OwnershipHolder[];
+    territory_mode: 'unspecified' | 'worldwide' | 'countries';
+    country_codes: string[];
+    valid_from: string | null;
+    end_mode: 'unspecified' | 'date' | 'open';
+    valid_until: string | null;
+    source_note: string | null;
+    can_view_evidence: boolean;
+    evidence?: EvidenceVersion[];
+    allocation: {
+        known_total: string;
+        unknown_count: number;
+        state: 'exact' | 'below' | 'over' | 'incomplete';
+    };
+}
+export interface OwnershipRecord extends OwnershipSnapshot {
+    id: string;
+    version: number;
+    status: string;
+    can_update: boolean;
+    payload_sha256: string;
+}
+export interface OwnershipRevision {
+    version: number;
+    recorded_at: string;
+    payload_sha256: string;
+    snapshot: OwnershipSnapshot;
+}
+export interface OwnershipChoices {
+    parties: { id: string; display_name: string }[];
+    works: { id: string; label: string }[];
+    territories: { code: string; name: string }[];
+    can_view_evidence: boolean;
+    evidence: EvidenceVersion[];
+}

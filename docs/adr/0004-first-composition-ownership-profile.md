@@ -2,12 +2,12 @@
 
 Fecha: 7 de diciembre de 2026 (America/Bogota).
 Estado: decisiones de producto adoptadas por el titular en esta conversación;
-implementación pendiente.
+implementación parcial: [R1-A.1](../implementation/r1-a1-ownership-drafts.md) local en revisión; R1-A.2 pendiente.
 
 ## Contexto
 
 P2 está integrado mediante PR #20, main 9b131a9. Existen Work, créditos,
-contrapartes locales, representación provisional y Documents privado. No existe
+contrapartes locales, representación provisional y Documents privado. En esa base todavía no existía
 un módulo Rights implementado. El plan exige definir naturaleza, base, derecho,
 territorio, vigencia, evidencia y activación antes de implementar porcentajes.
 

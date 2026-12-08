@@ -24,6 +24,7 @@ use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
+use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
@@ -101,6 +102,11 @@ try {
         $record = $model::query()->where('tenant_id', $targetId)->findOrFail($value);
         $fields = $kind === ConnectionKind::Relationship ? ['representative_id', 'represented_id', 'relationship_type'] : ['tenant_party_id', 'organization_id', 'affiliation_type'];
         $result = $app->make(SavePartyConnection::class)->execute($user, $tenant, $kind, $value, [...$record->only($fields), 'version' => 1, 'source_note' => 'Edición concurrente '.$worker]);
+        echo json_encode(['result' => 'ok', 'id' => $result->id]);
+    } elseif ($operation === 'edit-ownership') {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $result = $app->make(SaveCompositionOwnership::class)->execute($user, $tenant, $value, ['version' => 1, 'holders' => [], 'territory_mode' => 'worldwide', 'country_codes' => [], 'valid_from' => '2027-01-01', 'end_mode' => 'open', 'valid_until' => null, 'source_note' => 'Concurrent draft '.$worker]);
         echo json_encode(['result' => 'ok', 'id' => $result->id]);
     } elseif ($operation === 'edit-work') {
         $tenant = Tenant::findOrFail($targetId);

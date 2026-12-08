@@ -25,6 +25,8 @@ class ConnectionMigrationTest extends TestCase
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
+        // Remove the pristine R1-A.1 layer before reconstructing historical schemas.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
     }
 
     protected function tearDown(): void

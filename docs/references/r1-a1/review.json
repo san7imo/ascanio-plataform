@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear borrador de titularidad"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/create",
+      "width": 390,
+      "overflow": false,
+      "h1": "Crear borrador de titularidad"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/01a25317-559e-719c-bf8d-cbf7a1221198/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de titularidad"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/01a25317-559e-719c-bf8d-cbf7a1221198",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/01a25317-559e-719c-bf8d-cbf7a1221198",
+      "width": 390,
+      "overflow": false,
+      "h1": "Obra de demostración C1 · revisión 2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships",
+      "width": 390,
+      "overflow": false,
+      "h1": "Titularidad de composiciones"
+    }
+  ],
+  "interactions": [
+    "explicit-uncredited-counterpart-six-decimals-country-scope-open-end-and-partial-draft",
+    "draft-edit-and-two-immutable-revisions",
+    "full-allocation-stays-draft",
+    "keyboard-history-opened",
+    "server-rejects-extra-decimal-with-field-and-summary-error",
+    "scoped-search-empty-results",
+    "authenticated-to-public-inertia-navigation-clears-rights-props"
+  ],
+  "passed": true,
+  "ownershipPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/composition-ownerships/01a25317-559e-719c-bf8d-cbf7a1221198",
+  "jsExceptions": []
+}
