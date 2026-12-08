@@ -1,10 +1,10 @@
 # R1-B — Titularidad general de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil integrado mediante [PR #24](https://github.com/san7imo/ascanio-plataform/pull/24),
-main c88ccc3. **R1-B.1 implementado localmente, pendiente de integración**;
-[entrega de borradores](r1-b1-master-ownership-drafts.md). R1-B.2 revisión/activación
-sigue pendiente. R1-A.2 continúa integrado mediante PR #23, main a681539.
+Estado: perfil integrado mediante PR #24; **R1-B.1 integrado mediante
+[PR #25](https://github.com/san7imo/ascanio-plataform/pull/25), main 7c8f296**, con CI PHP 8.3/8.4
+aprobado (331 pruebas / 6790 aserciones). [R1-B.2](r1-b2-master-review-activation.md)
+implementado localmente y bajo revisión; operación O0/O1 pendiente.
 Decisiones del titular: [ADR 0005](../adr/0005-master-ownership-profile.md).
 
 ## Perfil acordado
@@ -57,8 +57,8 @@ mismo tenant. Los enlaces de revisión/activación y corrección apuntarán a
 revisiones exactas del caso master, nunca a una Work o revisión de composición.
 
 R1-B.1 usa master_ownerships y sus tablas de revisiones, titulares, países,
-evidencia y requisitos. Revisión/activación se añadirán al entregar R1-B.2;
-sus enlaces y guards de workflow todavía son diseño pendiente.
+evidencia y requisitos. R1-B.2 añade las tablas tipadas de revisión/activación, enlaces de corrección y
+guards de workflow, sin modificar los datos ejecutados de borradores.
 Titulares se capturan con nombre/procedencia local; ediciones posteriores de
 Parties o Catalog no reescriben esos snapshots o datos congelados.
 
@@ -135,8 +135,8 @@ retroactiva por el mero hecho de preparar una corrección.
 | Paso | Alcance autorizado por la tarea del paso | Cierre |
 |---|---|---|
 | R1-B.0, esta preparación | Decisiones, auditoría de reutilización y matriz de aceptación | ADR 0005, este paquete y seguimiento actualizados; sin simular código master |
-| R1-B.1, implementado localmente bajo revisión | Esquema y borradores privados tipados a Recording, porcentajes exactos, alcance, fuentes/requisitos, historia, permisos y formularios | Aislamiento/FKs, precisión, conjuntos sellados, versión optimista, migración, runtime, concurrencia y UI probados en PostgreSQL; no confirma/activa aún |
-| R1-B.2 | Observaciones/revisión interna, confirmación, activación independiente, MFA, condiciones, corrección y conflictos | Caso válido con segundo operador; negativas, reintentos, concurrencia, evidencia actual y congelación probados; regresión R1-A incluida |
+| R1-B.1, integrado PR #25 | Esquema y borradores privados tipados a Recording, porcentajes exactos, alcance, fuentes/requisitos, historia, permisos y formularios | Aislamiento/FKs, precisión, conjuntos sellados, versión optimista, migración, runtime, concurrencia y UI probados en PostgreSQL; no confirma/activa aún |
+| R1-B.2, implementado localmente bajo revisión | Observaciones/revisión interna, confirmación, activación independiente, MFA, condiciones, corrección y conflictos | Caso válido con segundo operador; negativas, reintentos, concurrencia, evidencia actual y congelación probados; regresión R1-A incluida |
 | Cierre R1-B | Regresión, capturas/documentación, integración | Ambos pasos completos; se distingue cierre técnico, integración y operación O0/O1 |
 
 No se entrega todo R1 por cerrar R1-B. Autoría porcentual, administración/cobro,
@@ -185,7 +185,8 @@ aserciones pertenece a la base de composiciones, no al cierre de masters.
 La [entrega R1-B.1](r1-b1-master-ownership-drafts.md) registra esquema, permisos,
 formularios y checks realmente ejecutados. Su demo añade únicamente un borrador
 sintético; el MFA de la cuenta se conserva y las cargas reales siguen deshabilitadas.
-R1-B.2 y la matriz de confirmación/activación permanecen pendientes.
+[R1-B.2](r1-b2-master-review-activation.md) registra sus propias pruebas de
+confirmación/activación y revisión visual; su integración continúa pendiente.
 
 No se migra o despliega en Kroma. O0/O1 siguen condicionando archivos/datos reales;
 los tests de masters usan adaptadores/documentos sintéticos solo en aislamiento.

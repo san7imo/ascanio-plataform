@@ -90,6 +90,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('composition-ownerships/{ownership}/review', [CompositionOwnershipController::class, 'review'])->whereUuid('ownership')->middleware('throttle:10,1')->name('composition-ownerships.review');
             Route::post('composition-ownerships/{ownership}/activate', [CompositionOwnershipController::class, 'activate'])->whereUuid('ownership')->middleware('throttle:10,1')->name('composition-ownerships.activate');
             Route::post('composition-ownerships/{ownership}/correct', [CompositionOwnershipController::class, 'correct'])->whereUuid('ownership')->middleware('throttle:10,1')->name('composition-ownerships.correct');
+            Route::post('master-ownerships/{ownership}/review', [MasterOwnershipController::class, 'review'])->whereUuid('ownership')->middleware('throttle:10,1')->name('master-ownerships.review');
+            Route::post('master-ownerships/{ownership}/activate', [MasterOwnershipController::class, 'activate'])->whereUuid('ownership')->middleware('throttle:10,1')->name('master-ownerships.activate');
+            Route::post('master-ownerships/{ownership}/correct', [MasterOwnershipController::class, 'correct'])->whereUuid('ownership')->middleware('throttle:10,1')->name('master-ownerships.correct');
             Route::get('composition-ownerships', [CompositionOwnershipController::class, 'index'])->name('composition-ownerships.index');
             Route::get('composition-ownerships/create', [CompositionOwnershipController::class, 'create'])->name('composition-ownerships.create');
             Route::post('composition-ownerships', [CompositionOwnershipController::class, 'store'])->middleware('throttle:30,1')->name('composition-ownerships.store');

@@ -21,9 +21,9 @@ final class SaveMasterOwnership
 {
     public function __construct(private RecordAudit $audit, private CatalogReferenceQueries $catalog, private EvidenceVersionQueries $documents) {}
 
-    public function execute(User $actor, Tenant $tenant, ?string $id, array $values): MasterOwnership
+    public function execute(User $actor, Tenant $tenant, ?string $id, array $values, ?string $sourceId = null): MasterOwnership
     {
-        return DB::transaction(function () use ($actor, $tenant, $id, $values) {
+        return DB::transaction(function () use ($actor, $tenant, $id, $values, $sourceId) {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $tenant = Tenant::query()->lockForUpdate()->findOrFail($tenant->id);
             Gate::forUser($actor)->authorize('viewAny', [MasterOwnership::class, $tenant]);
@@ -34,6 +34,12 @@ final class SaveMasterOwnership
                 throw ValidationException::withMessages(['version' => 'El borrador cambió. Recarga y revisa su contenido antes de guardar.']);
             }
             $previous = $record ? DB::table('master_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->where('version', $record->version)->sole() : null;
+            $source = $sourceId ? MasterOwnership::query()->where('tenant_id', $tenant->id)->lockForUpdate()->findOrFail($sourceId) : null;
+            if ($source) {
+                Gate::forUser($actor)->authorize('view', [$source, $tenant]);
+                abort_unless(! $record && $source->status !== 'draft' && $source->recording_id === ($data['recording_id'] ?? null), 422);
+                $previous = DB::table('master_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $source->id)->where('version', $source->version)->sole();
+            }
             $old = $previous ? json_decode($previous->snapshot, true, flags: JSON_THROW_ON_ERROR) : [];
             $parties = TenantParty::query()->where('tenant_id', $tenant->id)->whereIn('id', array_column($data['holders'], 'tenant_party_id'))->orderBy('id')->lockForUpdate()->get(['id', 'display_name', 'version'])->keyBy('id');
             $oldHolders = collect($old['holders'] ?? [])->keyBy('tenant_party_id');
@@ -48,8 +54,8 @@ final class SaveMasterOwnership
             $evidence = array_key_exists('evidence_version_ids', $data) ? $this->documents->validate($actor, $tenant, $data['evidence_version_ids'], $existing) : $existing;
             $requirements = OwnershipConditions::requirements($data['requirements'] ?? ($old['requirements'] ?? []), $evidence);
             if (! $record) {
-                $recording = $this->catalog->ownershipRecording($actor, $tenant, $data['recording_id']);
-                $record = MasterOwnership::create(['tenant_id' => $tenant->id, 'recording_id' => $data['recording_id'], 'recording_title' => $recording['title'], 'recording_version' => $recording['version'], 'created_by' => $actor->id, 'version' => 1]);
+                $recording = $source ? ['title' => $source->recording_title, 'version' => $source->recording_version] : $this->catalog->ownershipRecording($actor, $tenant, $data['recording_id']);
+                $record = MasterOwnership::create(['tenant_id' => $tenant->id, 'recording_id' => $data['recording_id'], 'recording_title' => $recording['title'], 'recording_version' => $recording['version'], 'created_by' => $actor->id, 'version' => 1, 'source_ownership_id' => $source?->id, 'source_revision_id' => $source ? $previous->id : null]);
             } else {
                 $record->update(['version' => $record->version + 1]);
             }
