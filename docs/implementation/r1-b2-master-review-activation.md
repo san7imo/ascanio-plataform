@@ -1,7 +1,9 @@
 # R1-B.2 — Revisión y activación de titularidad de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: implementación local bajo revisión; pendiente de integración y operación.
+Estado: integrado mediante [PR #26](https://github.com/san7imo/ascanio-plataform/pull/26),
+main 081d2d7, con CI PHP 8.3/8.4 aprobado (350 pruebas / 7105 aserciones).
+El perfil master cierra técnicamente; la habilitación operativa continúa pendiente O0/O1.
 Base: main 7c8f296, [PR #25](https://github.com/san7imo/ascanio-plataform/pull/25).
 Perfil: [ADR 0005](../adr/0005-master-ownership-profile.md) y [R1-B](r1-master-ownership.md).
 

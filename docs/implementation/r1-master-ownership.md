@@ -1,10 +1,10 @@
 # R1-B — Titularidad general de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil integrado mediante PR #24; **R1-B.1 integrado mediante
-[PR #25](https://github.com/san7imo/ascanio-plataform/pull/25), main 7c8f296**, con CI PHP 8.3/8.4
-aprobado (331 pruebas / 6790 aserciones). [R1-B.2](r1-b2-master-review-activation.md)
-implementado localmente y bajo revisión; operación O0/O1 pendiente.
+Estado: R1-B.1/R1-B.2 integrados mediante PRs #25/#26, main 081d2d7.
+Perfil general de masters cerrado técnicamente, con CI PHP 8.3/8.4 aprobado
+(350 pruebas / 7105 aserciones). El R1 general y la operación O0/O1 siguen pendientes.
+Siguiente perfil elegido: [administración de composiciones](r1-composition-administration.md).
 Decisiones del titular: [ADR 0005](../adr/0005-master-ownership-profile.md).
 
 ## Perfil acordado
@@ -136,7 +136,7 @@ retroactiva por el mero hecho de preparar una corrección.
 |---|---|---|
 | R1-B.0, esta preparación | Decisiones, auditoría de reutilización y matriz de aceptación | ADR 0005, este paquete y seguimiento actualizados; sin simular código master |
 | R1-B.1, integrado PR #25 | Esquema y borradores privados tipados a Recording, porcentajes exactos, alcance, fuentes/requisitos, historia, permisos y formularios | Aislamiento/FKs, precisión, conjuntos sellados, versión optimista, migración, runtime, concurrencia y UI probados en PostgreSQL; no confirma/activa aún |
-| R1-B.2, implementado localmente bajo revisión | Observaciones/revisión interna, confirmación, activación independiente, MFA, condiciones, corrección y conflictos | Caso válido con segundo operador; negativas, reintentos, concurrencia, evidencia actual y congelación probados; regresión R1-A incluida |
+| R1-B.2, integrado PR #26 | Observaciones/revisión interna, confirmación, activación independiente, MFA, condiciones, corrección y conflictos | Caso válido con segundo operador; negativas, reintentos, concurrencia, evidencia actual y congelación probados; regresión R1-A incluida |
 | Cierre R1-B | Regresión, capturas/documentación, integración | Ambos pasos completos; se distingue cierre técnico, integración y operación O0/O1 |
 
 No se entrega todo R1 por cerrar R1-B. Autoría porcentual, administración/cobro,
@@ -186,7 +186,7 @@ La [entrega R1-B.1](r1-b1-master-ownership-drafts.md) registra esquema, permisos
 formularios y checks realmente ejecutados. Su demo añade únicamente un borrador
 sintético; el MFA de la cuenta se conserva y las cargas reales siguen deshabilitadas.
 [R1-B.2](r1-b2-master-review-activation.md) registra sus propias pruebas de
-confirmación/activación y revisión visual; su integración continúa pendiente.
+confirmación/activación y revisión visual; está integrado mediante PR #26; su operación continúa pendiente O0/O1.
 
 No se migra o despliega en Kroma. O0/O1 siguen condicionando archivos/datos reales;
 los tests de masters usan adaptadores/documentos sintéticos solo en aislamiento.

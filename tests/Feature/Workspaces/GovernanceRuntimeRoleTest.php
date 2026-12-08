@@ -19,6 +19,7 @@ use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
+use App\Modules\Rights\Actions\SaveCompositionAdministration;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use App\Modules\Rights\Actions\SaveMasterOwnership;
 use Illuminate\Database\QueryException;
@@ -60,10 +61,10 @@ class GovernanceRuntimeRoleTest extends TestCase
             }
             $migration->unprepared("GRANT CONNECT ON DATABASE ascanio_test TO {$role}; GRANT USAGE ON SCHEMA public TO {$role}");
             // Current application tables, not a grant on all future business data.
-            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations,composition_ownerships,master_ownerships';
+            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations,composition_ownerships,master_ownerships,composition_administrations';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
             $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles,ownership_territory_codes TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,master_ownership_reviews,master_ownership_activations,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,master_ownership_reviews,master_ownership_activations,composition_administration_revisions,composition_administration_countries,composition_administration_evidence,composition_administration_requirements,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -176,9 +177,29 @@ class GovernanceRuntimeRoleTest extends TestCase
             $this->masterOwnershipTransition($masterReviewer, $tenant, $master, true);
             $this->assertSame('active', $master->fresh()->status);
 
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
+            $sourceRevision = DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $ownership->id)->where('version', $ownership->fresh()->version)->value('id');
+            $adminValues = ['administrator_party_id' => $organization->id, 'percentage' => '50', 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id], 'requirements' => [['document_version_id' => $version->id, 'code' => 'signature', 'description' => 'Requisito documental del mandato sintético']]];
+            $administration = app(SaveCompositionAdministration::class)->execute($actor, $tenant, null, [...$adminValues, 'source_revision_id' => $sourceRevision, 'mandant_party_id' => $party->id]);
+            app(SaveCompositionAdministration::class)->execute($actor, $tenant, $administration->id, [...$adminValues, 'percentage' => '33.333333', 'version' => 1]);
+            $this->assertSame('draft', $administration->fresh()->status);
+            $this->assertSame('100.000000', $administration->fresh()->source_percentage);
+            $this->assertDatabaseCount('composition_administration_revisions', 2);
+            $this->assertDatabaseCount('composition_administration_requirements', 2);
+
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                'UPDATE composition_administration_revisions SET id=id', 'DELETE FROM composition_administration_revisions', 'TRUNCATE composition_administration_revisions',
+                'ALTER TABLE composition_administration_revisions DISABLE TRIGGER composition_administration_revisions_immutable',
+                'UPDATE composition_administration_countries SET id=id', 'DELETE FROM composition_administration_countries', 'TRUNCATE composition_administration_countries',
+                'ALTER TABLE composition_administration_countries DISABLE TRIGGER composition_administration_countries_immutable',
+                'UPDATE composition_administration_evidence SET id=id', 'DELETE FROM composition_administration_evidence', 'TRUNCATE composition_administration_evidence',
+                'ALTER TABLE composition_administration_evidence DISABLE TRIGGER composition_administration_evidence_immutable',
+                'UPDATE composition_administration_requirements SET id=id', 'DELETE FROM composition_administration_requirements', 'TRUNCATE composition_administration_requirements',
+                'ALTER TABLE composition_administration_requirements DISABLE TRIGGER composition_administration_requirements_immutable',
+                'DROP FUNCTION check_administration_revision_set()',
+
                 'UPDATE composition_ownership_requirements SET code=code', 'DELETE FROM composition_ownership_requirements', 'TRUNCATE composition_ownership_requirements',
                 'UPDATE composition_ownership_reviews SET actor_id=actor_id', 'DELETE FROM composition_ownership_reviews', 'TRUNCATE composition_ownership_reviews',
                 'UPDATE composition_ownership_activations SET actor_id=actor_id', 'DELETE FROM composition_ownership_activations', 'TRUNCATE composition_ownership_activations',

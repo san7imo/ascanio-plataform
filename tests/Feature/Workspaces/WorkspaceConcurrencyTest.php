@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
+use Tests\Support\AdministrationFixtures;
 use Tests\Support\MasterOwnershipReviewFixtures;
 use Tests\Support\OwnershipReviewFixtures;
 use Tests\Support\SyntheticDocumentEnvironment;
@@ -38,7 +39,7 @@ use Tests\TestCase;
 
 class WorkspaceConcurrencyTest extends TestCase
 {
-    use MasterOwnershipReviewFixtures, OwnershipReviewFixtures, WorkspaceFixtures;
+    use AdministrationFixtures, MasterOwnershipReviewFixtures, OwnershipReviewFixtures, WorkspaceFixtures;
 
     protected function setUp(): void
     {
@@ -284,6 +285,29 @@ class WorkspaceConcurrencyTest extends TestCase
         $this->assertContains($latest->recorded_by, [$owner->id, $editor->id]);
     }
 
+    public function test_concurrent_administration_edits_commit_one_complete_revision_without_changing_source(): void
+    {
+        [$owner, $tenant, $source, $reviewer, $document, $mandant, $administrator, $values] = $this->administrationScenario();
+        $record = $this->administrationSave($owner, $tenant, $values);
+        $editor = User::factory()->create();
+        $this->memberFor($tenant, $editor, ['tenant.view', 'catalog.work.view', 'parties.view', 'rights.composition.view', 'rights.composition_administration.view', 'rights.composition_administration.update']);
+        $before = DB::table('composition_ownership_revisions')->orderBy('id')->get()->toJson();
+        $results = $this->race([['edit-administration', $owner->id, $tenant->id, $record->id], ['edit-administration', $editor->id, $tenant->id, $record->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertSame(2, $record->fresh()->version);
+        $this->assertSame('draft', $record->fresh()->status);
+        $this->assertDatabaseCount('composition_administration_revisions', 2);
+        $latest = DB::table('composition_administration_revisions')->where('version', 2)->sole();
+        $snapshot = json_decode($latest->snapshot, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('33.333333', $snapshot['percentage']);
+        $this->assertSame($values['source_revision_id'], $snapshot['source']['revision_id']);
+        $this->assertSame('60.000000', $snapshot['base_percentage']);
+        $this->assertContains($latest->recorded_by, [$owner->id, $editor->id]);
+        $this->assertSame($before, DB::table('composition_ownership_revisions')->orderBy('id')->get()->toJson());
+    }
+
     public function test_concurrent_work_edits_keep_one_success_and_one_stale_rejection(): void
     {
         $owner = User::factory()->create();
@@ -354,7 +378,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 14])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 15])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

@@ -27,6 +27,8 @@ class MasterOwnershipMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove the pristine administration layer before exercising historical migrations.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         // Remove pristine master review before exercising executed historical schemas.
         $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
