@@ -1,7 +1,7 @@
 # ADR 0005 — Perfil de titularidad general de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: decisiones de producto adoptadas por el titular; implementación pendiente.
+Estado: decisiones adoptadas e integradas mediante PR #24; R1-B.1 local bajo revisión, R1-B.2 pendiente.
 
 ## Contexto
 
@@ -95,4 +95,4 @@ la validación de implementación usará evidencia sintética solo en tests aisl
 
 [R1-B](../implementation/r1-master-ownership.md) concreta entregas y aceptación.
 Este ADR registra decisiones: no crea código, tablas, permisos o participaciones
-persistidas de master ni acredita pruebas de una implementación todavía inexistente.
+persistidas de master. La [entrega R1-B.1](../implementation/r1-b1-master-ownership-drafts.md) registra la implementación y sus propias pruebas.

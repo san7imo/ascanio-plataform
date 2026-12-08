@@ -31,11 +31,23 @@ final class CatalogReferenceQueries
         return $value;
     }
 
-    public function choices(User $actor, Tenant $tenant, ?array $current = null): array
+    /** Minimal locked provenance for a master-ownership draft; never reads credits or linked works. */
+    public function ownershipRecording(User $actor, Tenant $tenant, string $id): array
+    {
+        abort_unless($this->allows($actor, $tenant, 'recording'), 403);
+        $recording = DB::table('recordings')->where('tenant_id', $tenant->id)->where('id', $id)->lockForUpdate()->first(['id', 'title', 'version']);
+        if (! $recording) {
+            throw ValidationException::withMessages(['recording_id' => 'La grabación no está disponible en este espacio.']);
+        }
+
+        return ['id' => $recording->id, 'title' => $recording->title, 'version' => $recording->version];
+    }
+
+    public function choices(User $actor, Tenant $tenant, ?array $current = null, ?array $kinds = null): array
     {
         $result = [];
         foreach (self::TARGETS as $kind => [$fk,$table,$label]) {
-            if (! $this->allows($actor, $tenant, $kind)) {
+            if (($kinds !== null && ! in_array($kind, $kinds, true)) || ! $this->allows($actor, $tenant, $kind)) {
                 continue;
             }
             $items = DB::table($table)->where('tenant_id', $tenant->id)->orderBy($label)->limit(200)->get(['id', $label.' as label']);

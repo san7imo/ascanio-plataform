@@ -26,6 +26,7 @@ use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
 use App\Modules\Rights\Actions\ReviewCompositionOwnership;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
+use App\Modules\Rights\Actions\SaveMasterOwnership;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
@@ -129,6 +130,11 @@ try {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
         $result = $app->make(SaveCompositionOwnership::class)->execute($user, $tenant, $value, ['version' => 1, 'holders' => [], 'territory_mode' => 'worldwide', 'country_codes' => [], 'valid_from' => '2027-01-01', 'end_mode' => 'open', 'valid_until' => null, 'source_note' => 'Concurrent draft '.$worker]);
+        echo json_encode(['result' => 'ok', 'id' => $result->id]);
+    } elseif ($operation === 'edit-master-ownership') {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $result = $app->make(SaveMasterOwnership::class)->execute($user, $tenant, $value, ['version' => 1, 'holders' => [], 'territory_mode' => 'worldwide', 'country_codes' => [], 'valid_from' => '2027-01-01', 'end_mode' => 'open', 'valid_until' => null, 'source_note' => 'Concurrent draft '.$worker]);
         echo json_encode(['result' => 'ok', 'id' => $result->id]);
     } elseif ($operation === 'edit-work') {
         $tenant = Tenant::findOrFail($targetId);

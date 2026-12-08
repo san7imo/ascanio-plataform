@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { index as artists } from '@/routes/artists';
 import { index as ownerships } from '@/routes/composition-ownerships';
 import { index as documents } from '@/routes/documents';
+import { index as masterOwnerships } from '@/routes/master-ownerships';
 import { index as parties } from '@/routes/parties';
 import { index as affiliations } from '@/routes/party-affiliations';
 import { index as relationships } from '@/routes/party-relationships';
@@ -32,6 +33,12 @@ defineProps<{ workspace: Workspace }>();
             :href="ownerships(workspace.id)"
             class="underline"
             >Titularidad de composiciones</Link
+        >
+        <Link
+            v-if="workspace.can_view_master_ownerships"
+            :href="masterOwnerships(workspace.id)"
+            class="underline"
+            >Titularidad de masters</Link
         >
         <Link
             v-if="workspace.can_view_recordings"

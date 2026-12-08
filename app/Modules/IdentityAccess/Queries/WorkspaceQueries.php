@@ -12,6 +12,7 @@ use App\Modules\Parties\Data\ConnectionKind;
 use App\Modules\Parties\Models\PartyAffiliation;
 use App\Modules\Parties\Models\PartyRelationship;
 use App\Modules\Rights\Models\CompositionOwnership;
+use App\Modules\Rights\Models\MasterOwnership;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 
@@ -60,6 +61,7 @@ class WorkspaceQueries
 
         return [
             'id' => $tenant->id, 'name' => $tenant->name, 'locale' => $tenant->locale, 'timezone' => $tenant->timezone,
+            'can_view_master_ownerships' => Gate::allows('viewAny', [MasterOwnership::class, $tenant]),
             'can_view_ownerships' => Gate::allows('viewAny', [CompositionOwnership::class, $tenant]),
             'can_view_relationships' => Gate::allows('viewAny', [PartyRelationship::class, $tenant, ConnectionKind::Relationship]),
             'can_view_affiliations' => Gate::allows('viewAny', [PartyAffiliation::class, $tenant, ConnectionKind::Affiliation]),

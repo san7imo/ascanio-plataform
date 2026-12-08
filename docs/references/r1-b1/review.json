@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/master-ownerships/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear borrador de titularidad de master"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/master-ownerships/01a25376-329b-7094-8eeb-bfb6ef676076/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de titularidad de master"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/master-ownerships/01a25376-329b-7094-8eeb-bfb6ef676076",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Grabación de demostración C2"
+    },
+    {
+      "path": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/master-ownerships/01a25376-329b-7094-8eeb-bfb6ef676076",
+      "width": 390,
+      "overflow": false,
+      "h1": "Grabación de demostración C2"
+    }
+  ],
+  "interactions": [
+    "explicit-local-recording-captured-version-six-decimals-country-scope-and-open-end",
+    "two-explicit-holders-60-40-whole-master-base",
+    "two-immutable-revisions-and-full-allocation-remains-draft",
+    "keyboard-history-opened",
+    "server-rejects-seventh-decimal-with-field-and-summary-errors",
+    "scoped-search-empty-results",
+    "inertia-authenticated-to-public-navigation-clears-private-props"
+  ],
+  "passed": true,
+  "ownershipPath": "/workspaces/01a227d1-e583-72d7-b5e7-79129e17f571/master-ownerships/01a25376-329b-7094-8eeb-bfb6ef676076",
+  "jsExceptions": []
+}

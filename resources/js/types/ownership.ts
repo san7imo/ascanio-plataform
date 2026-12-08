@@ -74,3 +74,23 @@ export interface OwnershipReview {
     conditions?: OwnershipCondition[];
     justification?: string;
 }
+
+export type MasterOwnershipSnapshot = Omit<
+    OwnershipSnapshot,
+    'work_id' | 'work_title'
+> & {
+    recording_id: string;
+    recording_title: string;
+    recording_version: number;
+};
+export type MasterOwnershipRecord = MasterOwnershipSnapshot &
+    Pick<
+        OwnershipRecord,
+        'id' | 'version' | 'status' | 'can_update' | 'payload_sha256'
+    >;
+export type MasterOwnershipRevision = Omit<OwnershipRevision, 'snapshot'> & {
+    snapshot: MasterOwnershipSnapshot;
+};
+export type MasterOwnershipChoices = Omit<OwnershipChoices, 'works'> & {
+    recordings: { id: string; label: string }[];
+};
