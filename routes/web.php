@@ -13,6 +13,7 @@ use App\Http\Controllers\Parties\PartyConnectionController;
 use App\Http\Controllers\Parties\TenantPartyController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\ResourceInvitationClaimController;
+use App\Http\Controllers\Rights\CompositionOwnershipController;
 use App\Http\Controllers\TeamInvitationClaimController;
 use App\Http\Controllers\Workspaces\GovernanceController;
 use App\Http\Controllers\Workspaces\TeamInvitationController;
@@ -85,6 +86,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('workspaces/{workspace}')->whereUuid('workspace')->middleware(ResolveWorkspace::class)->group(function () {
         Route::middleware('cache.headers:private;no_store')->group(function () {
+            Route::get('composition-ownerships', [CompositionOwnershipController::class, 'index'])->name('composition-ownerships.index');
+            Route::get('composition-ownerships/create', [CompositionOwnershipController::class, 'create'])->name('composition-ownerships.create');
+            Route::post('composition-ownerships', [CompositionOwnershipController::class, 'store'])->middleware('throttle:30,1')->name('composition-ownerships.store');
+            Route::get('composition-ownerships/{ownership}', [CompositionOwnershipController::class, 'show'])->whereUuid('ownership')->name('composition-ownerships.show');
+            Route::get('composition-ownerships/{ownership}/edit', [CompositionOwnershipController::class, 'edit'])->whereUuid('ownership')->name('composition-ownerships.edit');
+            Route::patch('composition-ownerships/{ownership}', [CompositionOwnershipController::class, 'update'])->whereUuid('ownership')->middleware('throttle:30,1')->name('composition-ownerships.update');
+
             foreach (['party-relationships' => 'relationship', 'party-affiliations' => 'affiliation'] as $prefix => $kind) {
                 Route::get($prefix, [PartyConnectionController::class, 'index'])->defaults('connection_kind', $kind)->name($prefix.'.index');
                 Route::get($prefix.'/create', [PartyConnectionController::class, 'create'])->defaults('connection_kind', $kind)->name($prefix.'.create');

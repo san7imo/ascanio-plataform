@@ -29,18 +29,18 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     tenant_parties, party_identifiers, tenant_party_business_types, documents,
     works, work_contributors, recordings, recording_works, recording_contributors,
     artist_profiles, artist_profile_parties, releases, release_recordings,
-    party_relationships, party_affiliations
+    party_relationships, party_affiliations, composition_ownerships
 TO ascanio_runtime;
 GRANT USAGE, SELECT ON SEQUENCE jobs_id_seq, failed_jobs_id_seq
 TO ascanio_runtime;
 
 -- Catálogo preparado por migraciones. Runtime no lo modifica.
-GRANT SELECT ON permissions, business_types, contributor_roles TO ascanio_runtime;
+GRANT SELECT ON permissions, business_types, contributor_roles, ownership_territory_codes TO ascanio_runtime;
 
 -- Revisiones privadas: insertar y consultar; nunca reescribir ni eliminar.
-REVOKE ALL ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence FROM PUBLIC;
-REVOKE ALL ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence FROM ascanio_runtime;
-GRANT SELECT, INSERT ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence TO ascanio_runtime;
+REVOKE ALL ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence, composition_ownership_revisions, composition_ownership_holders, composition_ownership_countries, composition_ownership_evidence FROM PUBLIC;
+REVOKE ALL ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence, composition_ownership_revisions, composition_ownership_holders, composition_ownership_countries, composition_ownership_evidence FROM ascanio_runtime;
+GRANT SELECT, INSERT ON tenant_party_revisions, work_revisions, recording_revisions, artist_profile_revisions, release_revisions, party_relationship_revisions, party_affiliation_revisions, party_relationship_evidence, party_affiliation_evidence, composition_ownership_revisions, composition_ownership_holders, composition_ownership_countries, composition_ownership_evidence TO ascanio_runtime;
 
 -- Payload de versión inmutable; solo se actualiza el workflow de escaneo.
 REVOKE ALL ON document_versions FROM PUBLIC;

@@ -19,6 +19,7 @@ use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
+use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,28 @@ class WorkspaceConcurrencyTest extends TestCase
         }
     }
 
+    public function test_concurrent_ownership_edits_commit_one_complete_immutable_revision(): void
+    {
+        $owner = User::factory()->create();
+        $tenant = $this->workspaceFor($owner);
+        $editor = User::factory()->create();
+        $this->memberFor($tenant, $editor, ['tenant.view', 'catalog.work.view', 'parties.view', 'rights.composition.view', 'rights.composition.update']);
+        app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
+        $work = app(SaveWork::class)->execute($owner, $tenant, null, ['title' => 'Ownership race', 'alternate_titles' => [], 'contributors' => []]);
+        $record = app(SaveCompositionOwnership::class)->execute($owner, $tenant, null, ['work_id' => $work->id, 'holders' => [], 'territory_mode' => 'unspecified', 'country_codes' => [], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null]);
+        $results = $this->race([['edit-ownership', $owner->id, $tenant->id, $record->id], ['edit-ownership', $editor->id, $tenant->id, $record->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertSame(2, $record->fresh()->version);
+        $this->assertDatabaseCount('composition_ownership_revisions', 2);
+        $latest = DB::table('composition_ownership_revisions')->where('version', 2)->sole();
+        $snapshot = json_decode($latest->snapshot, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('worldwide', $snapshot['territory_mode']);
+        $this->assertSame('open', $snapshot['end_mode']);
+        $this->assertContains($latest->recorded_by, [$owner->id, $editor->id]);
+    }
+
     public function test_concurrent_work_edits_keep_one_success_and_one_stale_rejection(): void
     {
         $owner = User::factory()->create();
@@ -250,7 +273,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 10])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 11])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

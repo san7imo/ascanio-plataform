@@ -20,6 +20,8 @@ class DocumentMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove the pristine R1-A.1 layer before reconstructing historical schemas.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         // Remove P2 before its referenced historical catalog/document schema.
         $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         // Remove the C3 dependency before reconstructing this historical schema.

@@ -19,6 +19,7 @@ use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
+use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
@@ -56,10 +57,10 @@ class GovernanceRuntimeRoleTest extends TestCase
             }
             $migration->unprepared("GRANT CONNECT ON DATABASE ascanio_test TO {$role}; GRANT USAGE ON SCHEMA public TO {$role}");
             // Current application tables, not a grant on all future business data.
-            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations';
+            $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations,composition_ownerships';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
-            $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles,ownership_territory_codes TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -147,9 +148,20 @@ class GovernanceRuntimeRoleTest extends TestCase
             app(SavePartyConnection::class)->execute($actor, $tenant, ConnectionKind::Affiliation, null, ['tenant_party_id' => $party->id, 'organization_id' => $organization->id, 'affiliation_type' => 'collecting_society', 'evidence_version_ids' => [$version->id]]);
             $this->assertDatabaseCount('party_relationship_revisions', 2);
             $this->assertDatabaseCount('party_affiliation_revisions', 1);
+            $ownership = app(SaveCompositionOwnership::class)->execute($actor, $tenant, null, ['work_id' => $work->id, 'holders' => [['tenant_party_id' => $party->id, 'percentage' => '33.333333']], 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id]]);
+            app(SaveCompositionOwnership::class)->execute($actor, $tenant, $ownership->id, ['version' => 1, 'holders' => [['tenant_party_id' => $party->id, 'percentage' => '100']], 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => '2027-01-01', 'end_mode' => 'open', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id]]);
+            $this->assertDatabaseCount('composition_ownership_revisions', 2);
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                "UPDATE composition_ownership_revisions SET snapshot='{}'", 'DELETE FROM composition_ownership_revisions', 'TRUNCATE composition_ownership_revisions',
+                'UPDATE composition_ownership_holders SET percentage=100', 'DELETE FROM composition_ownership_holders', 'TRUNCATE composition_ownership_holders',
+                'UPDATE composition_ownership_countries SET country_code=country_code', 'DELETE FROM composition_ownership_countries', 'TRUNCATE composition_ownership_countries',
+                'UPDATE composition_ownership_evidence SET revision_id=revision_id', 'DELETE FROM composition_ownership_evidence', 'TRUNCATE composition_ownership_evidence',
+                'ALTER TABLE composition_ownership_revisions DISABLE TRIGGER composition_ownership_revisions_immutable',
+                'DROP FUNCTION check_ownership_revision_set()',
+                "UPDATE ownership_territory_codes SET name='Forged'",
+
                 "UPDATE party_relationship_revisions SET snapshot='{}'", 'DELETE FROM party_relationship_revisions', 'TRUNCATE party_relationship_revisions',
                 "UPDATE party_affiliation_revisions SET snapshot='{}'", 'DELETE FROM party_affiliation_revisions', 'TRUNCATE party_affiliation_revisions',
                 'UPDATE party_relationship_evidence SET revision_id=revision_id', 'DELETE FROM party_relationship_evidence', 'TRUNCATE party_relationship_evidence',
