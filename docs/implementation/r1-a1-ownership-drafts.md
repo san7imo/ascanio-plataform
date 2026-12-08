@@ -1,8 +1,10 @@
 # R1-A.1 — Borradores privados de titularidad de composición
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: implementación local en revisión; integración y habilitación operativa
-son estados separados. Base main dde658d: [PR #21](https://github.com/san7imo/ascanio-plataform/pull/21)
+Estado: integrado mediante [PR #22](https://github.com/san7imo/ascanio-plataform/pull/22),
+main 4f25a44; CI PHP 8.3/8.4 aprobado (297 pruebas / 5894 aserciones). La habilitación
+operativa sigue pendiente O0/O1. [R1-A.2](r1-a2-review-activation.md) entrega el siguiente
+paquete en revisión; esta nota conserva los límites originales de A1. Base main dde658d: [PR #21](https://github.com/san7imo/ascanio-plataform/pull/21)
 integra el perfil acordado, con CI PHP 8.3/8.4 y auditorías aprobados.
 [ADR 0004](../adr/0004-first-composition-ownership-profile.md) y el
 [perfil R1-A](r1-composition-ownership.md) conservan las decisiones de producto.

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import WorkspaceNav from '@/components/WorkspaceNav.vue';
 import WorkspacePagination from '@/components/WorkspacePagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { ownershipStates } from '@/lib/ownerships';
 import { index, create, show } from '@/routes/composition-ownerships';
 import type { OwnershipRecord } from '@/types/ownership';
 import type { Workspace, Paginated } from '@/types/workspace';
@@ -68,7 +69,7 @@ watch(
                 </div>
                 <Button variant="secondary">Buscar</Button>
             </form>
-            <p>{{ records.total }} borradores accesibles</p>
+            <p>{{ records.total }} expedientes accesibles</p>
             <ul class="grid gap-3">
                 <li
                     v-for="r in records.data"
@@ -81,7 +82,8 @@ watch(
                         >{{ r.work_title }}</Link
                     >
                     <p class="text-sm">
-                        Borrador de titularidad general · Revisión
+                        {{ ownershipStates[r.status] }} · Titularidad general ·
+                        Revisión
                         {{ r.version }}
                     </p>
                 </li>
@@ -90,7 +92,7 @@ watch(
                 v-if="!records.data.length"
                 class="rounded-lg border border-dashed p-6"
             >
-                No hay borradores que coincidan con esta búsqueda.
+                No hay expedientes que coincidan con esta búsqueda.
             </p>
             <WorkspacePagination v-bind="records" />
         </section>

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Queries\CatalogReferenceQueries;
 use App\Modules\Documents\Queries\EvidenceVersionQueries;
 use App\Modules\IdentityAccess\Actions\RecordAudit;
 use App\Modules\IdentityAccess\Models\Tenant;
+use App\Modules\IdentityAccess\Queries\WorkspaceAccess;
 use App\Modules\Parties\Models\TenantParty;
 use App\Modules\Rights\Data\OwnershipPercentage;
 use App\Modules\Rights\Models\CompositionOwnership;
@@ -44,6 +45,10 @@ final class CompositionOwnershipQueries
         $data = json_decode($revision->snapshot, true, flags: JSON_THROW_ON_ERROR);
         $ids = $data['evidence_version_ids'];
         unset($data['evidence_version_ids']);
+        $data['requirements'] = $data['requirements'] ?? [];
+        if (! $this->documents->allows($actor, $tenant)) {
+            unset($data['requirements']);
+        }
         $total = 0;
         $unknown = 0;
         foreach ($data['holders'] as $holder) {
@@ -66,9 +71,10 @@ final class CompositionOwnershipQueries
     {
         Gate::forUser($actor)->authorize('view', [$record, $tenant]);
         $revision = $this->revision($tenant, $record);
+        $activation = $record->activation_id ? DB::table('composition_ownership_activations')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->where('id', $record->activation_id)->value('recorded_at') : null;
         $this->audit->execute($actor, $tenant, 'composition_ownership.viewed', 'composition_ownership', $record->id, ['version' => $record->version]);
 
-        return [...$record->only(['id', 'version', 'status']), ...$this->project($actor, $tenant, $revision), 'payload_sha256' => $revision->payload_sha256, 'can_update' => Gate::forUser($actor)->allows('update', [$record, $tenant])];
+        return [...$record->only(['id', 'version', 'status']), ...$this->project($actor, $tenant, $revision), 'revision_id' => $revision->id, 'source_ownership_id' => $record->source_ownership_id, 'activated_at' => $activation ? CarbonImmutable::parse($activation)->setTimezone($tenant->timezone)->format('Y-m-d H:i') : null, 'can_review' => $record->status === 'draft' && Gate::forUser($actor)->allows('operateReview', [$record, $tenant]), 'can_activate' => $record->status === 'confirmed' && Gate::forUser($actor)->allows('operateActivation', [$record, $tenant]), 'can_correct' => $record->status !== 'draft' && Gate::forUser($actor)->allows('create', [CompositionOwnership::class, $tenant]), 'is_preparer' => DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->where('recorded_by', $actor->id)->exists(), 'preparation_blockers' => app(OwnershipReadiness::class)->blockers(json_decode($revision->snapshot, true, flags: JSON_THROW_ON_ERROR), $this->documents->allows($actor, $tenant)), 'payload_sha256' => $revision->payload_sha256, 'can_update' => Gate::forUser($actor)->allows('update', [$record, $tenant])];
     }
 
     public function choices(User $actor, Tenant $tenant, ?CompositionOwnership $record): array
@@ -89,5 +95,20 @@ final class CompositionOwnershipQueries
         Gate::forUser($actor)->authorize('view', [$record, $tenant]);
 
         return DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->orderByDesc('version')->paginate(5, ['version', 'snapshot', 'payload_sha256', 'recorded_at'])->through(fn ($r) => ['version' => $r->version, 'payload_sha256' => $r->payload_sha256, 'recorded_at' => CarbonImmutable::parse($r->recorded_at)->setTimezone($tenant->timezone)->format('Y-m-d H:i'), 'snapshot' => $this->project($actor, $tenant, $r)]);
+    }
+
+    public function reviews(User $actor, Tenant $tenant, CompositionOwnership $record): array
+    {
+        Gate::forUser($actor)->authorize('view', [$record, $tenant]);
+
+        return DB::table('composition_ownership_reviews')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->orderByDesc('recorded_at')->orderByDesc('id')->paginate(5, ['revision_id', 'payload_sha256', 'decision', 'conditions', 'justification', 'recorded_at'], 'reviews_page')->through(function ($r) use ($actor, $tenant) {
+            $result = ['decision' => $r->decision, 'recorded_at' => CarbonImmutable::parse($r->recorded_at)->setTimezone($tenant->timezone)->format('Y-m-d H:i'), 'payload_sha256' => $r->payload_sha256];
+            if ($this->documents->allows($actor, $tenant) && app(WorkspaceAccess::class)->allows($actor, $tenant, 'documents.download')) {
+                $result['conditions'] = json_decode($r->conditions, true, flags: JSON_THROW_ON_ERROR);
+                $result['justification'] = $r->justification;
+            }
+
+            return $result;
+        })->toArray();
     }
 }

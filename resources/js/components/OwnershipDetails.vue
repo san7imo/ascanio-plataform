@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     allocationLabels,
+    conditionLabels,
     percentageLabel,
     territoryName,
 } from '@/lib/ownerships';
@@ -67,6 +68,16 @@ defineProps<{ snapshot: OwnershipSnapshot; workspaceId: string }>();
                 {{ snapshot.source_note || 'Sin detalle de procedencia' }}
             </dd>
         </dl>
+        <section v-if="snapshot.requirements?.length" class="grid gap-2">
+            <h2 class="font-semibold">Condiciones obligatorias declaradas</h2>
+            <p
+                v-for="r in snapshot.requirements"
+                :key="r.document_version_id + r.code"
+                class="break-words"
+            >
+                {{ conditionLabels[r.code] }} · {{ r.description }}
+            </p>
+        </section>
         <section v-if="snapshot.evidence !== undefined" class="grid gap-3">
             <h2 class="font-semibold">Fuentes de esta revisión</h2>
             <ul class="grid gap-3">

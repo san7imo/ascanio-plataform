@@ -20,7 +20,7 @@ const code = defineModel<string>('code', { required: true });
         <p v-if="!mfaReady" class="text-sm">
             Activa y confirma MFA en
             <Link :href="edit()" class="underline">Seguridad</Link> para
-            realizar cambios de gobierno.
+            realizar cambios sensibles.
         </p>
         <p v-else class="text-sm">
             Confirma cada cambio con tu contraseña y un código nuevo de tu

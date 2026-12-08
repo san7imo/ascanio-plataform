@@ -8,3 +8,19 @@ export const allocationLabels = {
     over: 'Total superior a 100%',
     incomplete: 'Participaciones incompletas',
 };
+
+export const ownershipStates: Record<string, string> = {
+    draft: 'Borrador',
+    confirmed: 'Confirmada internamente',
+    active: 'Activada para la vigencia declarada',
+};
+export const conditionLabels: Record<string, string> = {
+    signature: 'Firma exigida por la fuente',
+    representation: 'Facultad de representación',
+    other: 'Otras condiciones de la fuente',
+};
+export const decisionLabels: Record<string, string> = {
+    pending: 'Pendiente',
+    satisfied: 'Satisfecha según revisión documental',
+    not_applicable: 'No aplicable, con justificación',
+};

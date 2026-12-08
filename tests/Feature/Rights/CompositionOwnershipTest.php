@@ -326,7 +326,7 @@ class CompositionOwnershipTest extends TestCase
                 $this->rejects(fn () => DB::statement($sql));
             }
         }
-        $this->rejects(fn () => DB::statement('TRUNCATE composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence'));
+        $this->rejects(fn () => DB::statement('TRUNCATE composition_ownership_revisions CASCADE'));
         $holder = (array) DB::table('composition_ownership_holders')->sole();
         foreach (['-0.000001', '100.000001', 'NaN'] as $p) {
             $this->rejects(fn () => DB::table('composition_ownership_holders')->insert([...$holder, 'id' => (string) Str::uuid(), 'tenant_party_id' => $foreignParty->id, 'percentage' => $p]));

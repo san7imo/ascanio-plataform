@@ -12,6 +12,7 @@ export interface OwnershipSnapshot {
     base: string;
     base_percentage: string;
     holders: OwnershipHolder[];
+    requirements?: OwnershipRequirement[];
     territory_mode: 'unspecified' | 'worldwide' | 'countries';
     country_codes: string[];
     valid_from: string | null;
@@ -32,6 +33,14 @@ export interface OwnershipRecord extends OwnershipSnapshot {
     status: string;
     can_update: boolean;
     payload_sha256: string;
+    activated_at: string | null;
+    revision_id: string;
+    can_review: boolean;
+    can_activate: boolean;
+    can_correct: boolean;
+    is_preparer: boolean;
+    preparation_blockers: string[];
+    source_ownership_id: string | null;
 }
 export interface OwnershipRevision {
     version: number;
@@ -45,4 +54,23 @@ export interface OwnershipChoices {
     territories: { code: string; name: string }[];
     can_view_evidence: boolean;
     evidence: EvidenceVersion[];
+}
+
+export interface OwnershipRequirement {
+    document_version_id: string;
+    code: 'signature' | 'representation' | 'other';
+    description: string;
+}
+export interface OwnershipCondition {
+    document_version_id: string;
+    code: string;
+    decision: string;
+    justification: string;
+}
+export interface OwnershipReview {
+    decision: 'observed' | 'confirmed';
+    recorded_at: string;
+    payload_sha256: string;
+    conditions?: OwnershipCondition[];
+    justification?: string;
 }

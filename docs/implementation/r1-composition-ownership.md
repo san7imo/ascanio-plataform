@@ -1,7 +1,9 @@
 # R1-A — Primer perfil de titularidad general de composiciones
 
 Fecha: 7 de diciembre de 2026 (America/Bogota).
-Estado: perfil acordado; [R1-A.1](r1-a1-ownership-drafts.md) implementado localmente y en revisión; **R1-A.2 pendiente**.
+Estado: [R1-A.1](r1-a1-ownership-drafts.md) integrado, main 4f25a44 / PR #22;
+[R1-A.2](r1-a2-review-activation.md) implementado localmente y en revisión.
+Primer caso R1-A con cierre técnico sujeto a sus checks/UI; el R1 general y O0/O1 siguen pendientes.
 Base main 9b131a9: P2 integrado mediante [PR #20](https://github.com/san7imo/ascanio-plataform/pull/20),
 con CI PHP 8.3/8.4 y auditorías aprobados antes del merge.
 Decisiones de producto: [ADR 0004](../adr/0004-first-composition-ownership-profile.md).
@@ -154,8 +156,8 @@ explicar por qué una confirmación/activación no reúne sus requisitos.
 | Paso | Entrega concreta | Criterio de cierre |
 |---|---|---|
 | R1-A.0, esta preparación | Perfil, decisiones, estados y matriz de aceptación | ADR 0004 y este documento; ningún Rights simulado como implementado |
-| R1-A.1, implementación local en revisión | Núcleo privado de titularidad de composición: esquema, porcentajes exactos, borradores, alcance, fuentes, revisiones, permisos y formularios | CRUD/aislamiento, precisión, versiones y evidencia verificados en PostgreSQL; territorialidad/intervalos concretados |
-| R1-A.2 | Revisión interna y activación separadas, maker/checker, MFA y controles de integridad/conflicto | Dos operadores, caso válido, denegaciones y concurrencia probados; no basta con R1-A.1 para declarar este perfil completo |
+| R1-A.1, integrado PR #22 | Núcleo privado de titularidad de composición: esquema, porcentajes exactos, borradores, alcance, fuentes, revisiones, permisos y formularios | CRUD/aislamiento, precisión, versiones y evidencia verificados en PostgreSQL; territorialidad/intervalos concretados |
+| R1-A.2, local en revisión | Revisión interna y activación separadas, maker/checker, MFA y controles de integridad/conflicto | Dos operadores, caso válido, denegaciones y concurrencia probados; no basta con R1-A.1 para declarar este perfil completo |
 | Cierre R1-A | Regresión, runtime, migración, UI y documentación | Checks reales, límites y evidencia; operación con archivos reales sigue dependiendo de O1 |
 
 R1-A completa solo el primer caso elegido; el R1 general conserva pendientes
@@ -197,5 +199,5 @@ permisos, porcentajes de ejemplo persistidos o cambios de operación. Las prueba
 284 / 5388 aserciones y CI PHP 8.3/8.4 corresponden a la base P2 integrada,
 no a derechos aún inexistentes. Para esta preparación se revisan consistencia,
 enlaces/fences Markdown y git diff --check. La [entrega R1-A.1](r1-a1-ownership-drafts.md) registra sus checks ejecutados y
-concreta catálogo/intervalos. La matriz de revisión/activación corresponde a
-R1-A.2 y no se presenta como aprobada por los borradores.
+concreta catálogo/intervalos. La [entrega R1-A.2](r1-a2-review-activation.md) registra las pruebas ejecutadas de
+revisión/activación y sus límites; no se acredita ese flujo solo por los borradores.

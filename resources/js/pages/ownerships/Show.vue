@@ -1,16 +1,29 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import OwnershipDetails from '@/components/OwnershipDetails.vue';
+import OwnershipReviewForm from '@/components/OwnershipReviewForm.vue';
+import { Button } from '@/components/ui/button';
 import WorkspaceNav from '@/components/WorkspaceNav.vue';
 import WorkspacePagination from '@/components/WorkspacePagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { edit, index } from '@/routes/composition-ownerships';
-import type { OwnershipRecord, OwnershipRevision } from '@/types/ownership';
+import {
+    ownershipStates,
+    conditionLabels,
+    decisionLabels,
+} from '@/lib/ownerships';
+import { edit, index, correct } from '@/routes/composition-ownerships';
+import type {
+    OwnershipRecord,
+    OwnershipRevision,
+    OwnershipReview,
+} from '@/types/ownership';
 import type { Workspace, Paginated } from '@/types/workspace';
 defineProps<{
     workspace: Workspace;
     record: OwnershipRecord;
     revisions: Paginated<OwnershipRevision>;
+    reviews: Paginated<OwnershipReview>;
+    mfaReady: boolean;
 }>();
 </script>
 <template>
@@ -28,12 +41,13 @@ defineProps<{
                 {{ record.work_title }}
             </h1>
             <p>
-                Borrador de titularidad general · Revisión {{ record.version }}
+                {{ ownershipStates[record.status] }} · Revisión
+                {{ record.version }}
             </p>
             <p class="text-sm text-muted-foreground">
-                Esta declaración todavía no está confirmada ni activa. La
-                revisión interna con una persona distinta y la activación se
-                incorporarán en la siguiente entrega. Un total del 100% por sí
+                La titularidad general se registra para el territorio y la
+                vigencia declarados. Confirmar no activa; una corrección prepara
+                otro expediente y conserva el anterior. Un total del 100% por sí
                 solo no acredita titularidad legal.
             </p>
             <Link
@@ -43,6 +57,88 @@ defineProps<{
                 >Editar borrador</Link
             >
             <OwnershipDetails :snapshot="record" :workspace-id="workspace.id" />
+            <p v-if="record.activated_at" class="text-sm">
+                Activación registrada: {{ record.activated_at }} ({{
+                    workspace.timezone
+                }}). Su alcance está limitado a las fechas declaradas.
+            </p>
+
+            <p v-if="record.is_preparer" class="text-sm">
+                Preparaste o editaste esta versión: otro operador autorizado
+                debe revisarla y activarla.
+            </p>
+            <section
+                v-if="
+                    record.preparation_blockers.length &&
+                    record.status === 'draft'
+                "
+                class="grid gap-2 rounded-lg border p-4"
+            >
+                <h2 class="font-semibold">Pendientes para confirmar</h2>
+                <ul class="list-inside list-disc">
+                    <li v-for="b in record.preparation_blockers" :key="b">
+                        {{ b }}
+                    </li>
+                </ul>
+            </section>
+            <OwnershipReviewForm
+                v-if="record.can_review || record.can_activate"
+                :key="record.id + record.status + record.version"
+                :record="record"
+                :workspace-id="workspace.id"
+                :mfa-ready="mfaReady"
+            />
+            <Button
+                v-if="record.can_correct"
+                variant="secondary"
+                class="justify-self-start"
+                @click="
+                    router.post(correct([workspace.id, record.id]).url, {
+                        version: record.version,
+                    })
+                "
+                >Preparar nueva versión para corrección</Button
+            >
+            <section v-if="reviews.data.length" class="grid gap-3">
+                <h2 class="text-lg font-semibold">
+                    Revisiones documentales registradas
+                </h2>
+                <details
+                    v-for="(r, i) in reviews.data"
+                    :key="i"
+                    class="min-w-0 rounded-lg border p-4"
+                >
+                    <summary>
+                        {{
+                            r.decision === 'confirmed'
+                                ? 'Confirmación interna'
+                                : 'Observaciones'
+                        }}
+                        · {{ r.recorded_at }} ({{ workspace.timezone }})
+                    </summary>
+                    <div class="mt-3 grid gap-3">
+                        <p class="break-words whitespace-pre-wrap">
+                            {{
+                                r.justification ||
+                                'El detalle documental requiere acceso independiente a las fuentes.'
+                            }}
+                        </p>
+                        <p
+                            v-for="c in r.conditions"
+                            :key="c.document_version_id + c.code"
+                            class="break-words"
+                        >
+                            {{ conditionLabels[c.code] }} ·
+                            {{ decisionLabels[c.decision] }} ·
+                            {{ c.justification }}
+                        </p>
+                        <p class="text-xs break-all">
+                            SHA-256 revisado: {{ r.payload_sha256 }}
+                        </p>
+                    </div>
+                </details>
+                <WorkspacePagination v-bind="reviews" />
+            </section>
             <section class="grid gap-3">
                 <h2 class="text-lg font-semibold">
                     Historial inmutable de preparación
