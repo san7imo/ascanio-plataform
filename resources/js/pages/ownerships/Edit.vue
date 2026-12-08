@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import WorkspaceNav from '@/components/WorkspaceNav.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { territoryName } from '@/lib/ownerships';
+import { territoryName, conditionLabels } from '@/lib/ownerships';
 import { index, show, store, update } from '@/routes/composition-ownerships';
 import type { OwnershipChoices, OwnershipRecord } from '@/types/ownership';
 import type { Workspace } from '@/types/workspace';
@@ -22,6 +22,11 @@ const heading = computed(() =>
         : 'Crear borrador de titularidad',
 );
 const form = useForm({
+    requirements: (props.record?.requirements || []).map((r) => ({
+        document_version_id: r.document_version_id,
+        code: r.code as string,
+        description: r.description,
+    })),
     work_id: props.record?.work_id || '',
     version: props.record?.version,
     holders: (props.record?.holders || []).map((h) => ({
@@ -69,6 +74,7 @@ const save = () => {
 
         if (props.choices.can_view_evidence) {
             payload.evidence_version_ids = data.evidence_version_ids;
+            payload.requirements = data.requirements;
         }
 
         return payload;
@@ -328,6 +334,102 @@ const save = () => {
                     Consultar o cambiar fuentes requiere acceso independiente a
                     Documents. Las referencias actuales se conservarán.
                 </p>
+                <fieldset
+                    v-if="
+                        choices.can_view_evidence &&
+                        form.evidence_version_ids.length
+                    "
+                    class="grid min-w-0 gap-3"
+                >
+                    <legend class="mb-3 font-semibold">
+                        Condiciones obligatorias declaradas por la fuente
+                    </legend>
+                    <p class="text-sm">
+                        Declara las exigencias que ya conoces. El revisor deberá
+                        resolverlas con evidencia; no podrá descartarlas como no
+                        aplicables.
+                    </p>
+                    <div
+                        v-for="(r, i) in form.requirements"
+                        :key="i"
+                        class="grid min-w-0 gap-3 rounded-md border p-3"
+                    >
+                        <Label :for="`requirement-source-${i}`"
+                            >Fuente exacta</Label
+                        ><select
+                            :id="`requirement-source-${i}`"
+                            v-model="r.document_version_id"
+                            required
+                            class="w-full min-w-0 rounded-md border bg-background p-2"
+                        >
+                            <option value="" disabled>
+                                Elige una fuente seleccionada
+                            </option>
+                            <option
+                                v-for="v in choices.evidence.filter((v) =>
+                                    form.evidence_version_ids.includes(
+                                        v.version_id,
+                                    ),
+                                )"
+                                :key="v.version_id"
+                                :value="v.version_id"
+                            >
+                                {{ v.title }} · Versión {{ v.number }}
+                            </option>
+                        </select>
+                        <Label :for="`requirement-code-${i}`">Condición</Label
+                        ><select
+                            :id="`requirement-code-${i}`"
+                            v-model="r.code"
+                            required
+                            class="w-full rounded-md border bg-background p-2"
+                        >
+                            <option value="" disabled>
+                                Elige una condición
+                            </option>
+                            <option
+                                v-for="(label, code) in conditionLabels"
+                                :key="code"
+                                :value="code"
+                            >
+                                {{ label }}
+                            </option>
+                        </select>
+                        <Label :for="`requirement-description-${i}`"
+                            >Exigencia concreta de la fuente</Label
+                        ><textarea
+                            :id="`requirement-description-${i}`"
+                            v-model="r.description"
+                            required
+                            minlength="5"
+                            maxlength="1000"
+                            rows="3"
+                            class="w-full rounded-md border bg-background p-2"
+                        />
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            class="justify-self-start"
+                            @click="form.requirements.splice(i, 1)"
+                            >Quitar condición {{ i + 1 }}</Button
+                        >
+                    </div>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        class="justify-self-start"
+                        :disabled="form.requirements.length >= 30"
+                        @click="
+                            form.requirements.push({
+                                document_version_id: '',
+                                code: '',
+                                description: '',
+                            })
+                        "
+                        >Añadir condición obligatoria</Button
+                    >
+                </fieldset>
+
                 <div
                     v-if="Object.keys(form.errors).length"
                     role="alert"

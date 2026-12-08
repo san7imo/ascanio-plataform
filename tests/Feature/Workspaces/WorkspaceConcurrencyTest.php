@@ -20,6 +20,7 @@ use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
+use App\Modules\Rights\Models\CompositionOwnership;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -27,13 +28,14 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
+use Tests\Support\OwnershipReviewFixtures;
 use Tests\Support\SyntheticDocumentEnvironment;
 use Tests\Support\WorkspaceFixtures;
 use Tests\TestCase;
 
 class WorkspaceConcurrencyTest extends TestCase
 {
-    use WorkspaceFixtures;
+    use OwnershipReviewFixtures, WorkspaceFixtures;
 
     protected function setUp(): void
     {
@@ -181,6 +183,33 @@ class WorkspaceConcurrencyTest extends TestCase
         }
     }
 
+    public function test_concurrent_review_and_overlapping_activation_have_one_winner(): void
+    {
+        [$owner,$tenant,$record,$one,$document,$values] = $this->ownershipScenario();
+        $two = $this->ownershipReviewer($tenant);
+        $this->enableMfa($one);
+        $this->enableMfa($two);
+        $results = $this->race([['confirm-ownership', $one->id, $tenant->id, $record->id], ['confirm-ownership', $two->id, $tenant->id, $record->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertDatabaseCount('composition_ownership_reviews', 1);
+        $this->selectOwnershipActor($owner, $tenant);
+        $other = app(SaveCompositionOwnership::class)->execute($owner, $tenant, null, $values);
+        $this->ownershipTransition($one, $tenant, $other);
+        // Use new accounts/steps for activation after the confirmation race.
+        $three = $this->ownershipReviewer($tenant);
+        $four = $this->ownershipReviewer($tenant);
+        $this->enableMfa($three);
+        $this->enableMfa($four);
+        $results = $this->race([['activate-ownership', $three->id, $tenant->id, $record->id], ['activate-ownership', $four->id, $tenant->id, $other->id]]);
+        $outcomes = array_column($results, 'result');
+        sort($outcomes);
+        $this->assertSame(['denied', 'ok'], $outcomes);
+        $this->assertDatabaseCount('composition_ownership_activations', 1);
+        $this->assertSame(1, CompositionOwnership::query()->where('status', 'active')->count());
+    }
+
     public function test_concurrent_ownership_edits_commit_one_complete_immutable_revision(): void
     {
         $owner = User::factory()->create();
@@ -273,7 +302,7 @@ class WorkspaceConcurrencyTest extends TestCase
 
     public function test_foundation_migrations_roll_back_and_reapply_without_rewriting_scaffold_history(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 11])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 12])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('tenants'));
         $this->assertTrue(Schema::hasTable('users'));
         $this->assertFalse(Schema::hasColumn('users', 'status'));

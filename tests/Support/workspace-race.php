@@ -24,6 +24,7 @@ use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
+use App\Modules\Rights\Actions\ReviewCompositionOwnership;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Console\Kernel;
@@ -103,6 +104,27 @@ try {
         $fields = $kind === ConnectionKind::Relationship ? ['representative_id', 'represented_id', 'relationship_type'] : ['tenant_party_id', 'organization_id', 'affiliation_type'];
         $result = $app->make(SavePartyConnection::class)->execute($user, $tenant, $kind, $value, [...$record->only($fields), 'version' => 1, 'source_note' => 'Edición concurrente '.$worker]);
         echo json_encode(['result' => 'ok', 'id' => $result->id]);
+
+    } elseif (in_array($operation, ['confirm-ownership', 'activate-ownership'], true)) {
+        SyntheticDocumentEnvironment::configure(false);
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $revision = DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $value)->orderByDesc('version')->first();
+        $snapshot = json_decode($revision->snapshot, true, flags: JSON_THROW_ON_ERROR);
+        $data = ['version' => $revision->version, 'revision_id' => $revision->id, 'payload_sha256' => $revision->payload_sha256, 'request_key' => (string) Str::uuid()];
+        if ($operation === 'confirm-ownership') {
+            $conditions = [];
+            foreach ($snapshot['evidence_version_ids'] as $id) {
+                foreach (['signature', 'representation', 'other'] as $code) {
+                    $conditions[] = ['document_version_id' => $id, 'code' => $code, 'decision' => 'not_applicable', 'justification' => 'Fuente sintética sin este requisito declarado.'];
+                }
+            }
+            $data += ['decision' => 'confirmed', 'conditions' => $conditions, 'justification' => 'Revisión documental sintética concurrente, sin efecto legal.'];
+        }
+        $user = $user->fresh();
+        $code = app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
+        $app->make(ReviewCompositionOwnership::class)->execute($user, $tenant, $value, $data, new SensitiveProof('password', $code), $operation === 'activate-ownership');
+        echo json_encode(['result' => 'ok', 'id' => $value]);
     } elseif ($operation === 'edit-ownership') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());

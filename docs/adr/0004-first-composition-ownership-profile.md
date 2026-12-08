@@ -2,7 +2,8 @@
 
 Fecha: 7 de diciembre de 2026 (America/Bogota).
 Estado: decisiones de producto adoptadas por el titular en esta conversación;
-implementación parcial: [R1-A.1](../implementation/r1-a1-ownership-drafts.md) local en revisión; R1-A.2 pendiente.
+primer perfil implementado: [R1-A.1](../implementation/r1-a1-ownership-drafts.md) integrado
+y [R1-A.2](../implementation/r1-a2-review-activation.md) local en revisión. Operación O0/O1 pendiente.
 
 ## Contexto
 

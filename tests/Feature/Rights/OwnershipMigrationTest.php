@@ -26,6 +26,8 @@ class OwnershipMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove the pristine R1-A.2 workflow before reconstructing historical schemas.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
     }
 
@@ -75,7 +77,7 @@ class OwnershipMigrationTest extends TestCase
         $this->assertSame($snapshot, DB::table('party_relationship_revisions')->get()->toJson());
         $this->assertSame($epoch, $tenant->memberships()->where('user_id', $owner->id)->sole()->access_version);
         $this->assertSame($grant->id, app(WorkGrantAccess::class)->find($recipient, $grant->id)->id);
-        $permissions = DB::table('permissions')->where('code', 'like', 'rights.composition.%')->pluck('id');
+        $permissions = DB::table('permissions')->whereIn('code', ['rights.composition.view', 'rights.composition.create', 'rights.composition.update'])->pluck('id');
         $this->assertCount(3, $permissions);
         $this->assertSame(3, DB::table('role_permissions')->whereIn('permission_id', $permissions)->count());
         $this->assertSame(0, DB::table('membership_roles as mr')->join('role_permissions as rp', 'rp.role_id', '=', 'mr.role_id')->where('mr.membership_id', $ordinary->id)->whereIn('rp.permission_id', $permissions)->count());

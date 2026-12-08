@@ -15,7 +15,7 @@ final class OwnershipInput
 {
     public static function validate(User $actor, Tenant $tenant, ?CompositionOwnership $record, array $values): array
     {
-        $allowed = ['work_id', 'version', 'holders', 'territory_mode', 'country_codes', 'valid_from', 'end_mode', 'valid_until', 'source_note', 'evidence_version_ids'];
+        $allowed = ['work_id', 'version', 'holders', 'territory_mode', 'country_codes', 'valid_from', 'end_mode', 'valid_until', 'source_note', 'evidence_version_ids', 'requirements'];
         // Do not accept authority, fixed profile/base, captured names or lifecycle state from a client.
         foreach (array_diff(array_keys($values), $allowed) as $key) {
             if (! in_array($key, ['_token', '_method'], true)) {
@@ -46,6 +46,7 @@ final class OwnershipInput
             'valid_until' => ['present', 'nullable', 'date_format:Y-m-d'],
             'source_note' => ['present', 'nullable', 'string', 'max:4000'],
             'evidence_version_ids' => $canDocuments ? ['sometimes', 'array', 'max:10'] : ['prohibited'],
+            'requirements' => $canDocuments ? ['sometimes', 'array', 'max:30'] : ['prohibited'],
             'evidence_version_ids.*' => ['required', 'uuid', 'distinct:ignore_case'],
         ])->validate();
         if (($data['territory_mode'] === 'countries') !== (count($data['country_codes']) > 0)) {
@@ -71,7 +72,7 @@ final class OwnershipInput
         usort($data['holders'], fn ($a, $b) => strcmp($a['tenant_party_id'], $b['tenant_party_id']));
         $data['source_note'] = $data['source_note'] !== null ? trim($data['source_note']) : null;
         if (! $canDocuments) {
-            unset($data['evidence_version_ids']);
+            unset($data['evidence_version_ids'], $data['requirements']);
         }
 
         return $data;

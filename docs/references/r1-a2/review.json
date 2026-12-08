@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "environment": "testing / ascanio_test / 127.0.0.1:8002",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de titularidad"
+    }
+  ],
+  "interactions": [
+    "preparer-cannot-review-own-version",
+    "mfa-observations-keep-draft-editable",
+    "explicit-source-decisions-and-fresh-mfa-confirm-without-activation",
+    "separate-activation-with-new-mfa",
+    "keyboard-review-history-opened",
+    "correction-copies-frozen-source-without-retiring-active-version",
+    "inertia-public-navigation-removes-rights-and-review-props"
+  ],
+  "passed": true,
+  "jsExceptions": [],
+  "focused_captures": [
+    {
+      "file": "review-form-mobile.jpg",
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    },
+    {
+      "file": "review-mfa-mobile.jpg",
+      "width": 390,
+      "height": 844,
+      "overflow": false
+    }
+  ],
+  "sensitive_fields_empty_after_success": true
+}

@@ -8,6 +8,7 @@ use App\Modules\Documents\Queries\EvidenceVersionQueries;
 use App\Modules\IdentityAccess\Actions\RecordAudit;
 use App\Modules\IdentityAccess\Models\Tenant;
 use App\Modules\Parties\Models\TenantParty;
+use App\Modules\Rights\Data\OwnershipConditions;
 use App\Modules\Rights\Data\OwnershipInput;
 use App\Modules\Rights\Data\OwnershipSnapshot;
 use App\Modules\Rights\Models\CompositionOwnership;
@@ -20,9 +21,9 @@ final class SaveCompositionOwnership
 {
     public function __construct(private RecordAudit $audit, private CatalogReferenceQueries $catalog, private EvidenceVersionQueries $documents) {}
 
-    public function execute(User $actor, Tenant $tenant, ?string $id, array $values): CompositionOwnership
+    public function execute(User $actor, Tenant $tenant, ?string $id, array $values, ?string $sourceId = null): CompositionOwnership
     {
-        return DB::transaction(function () use ($actor, $tenant, $id, $values) {
+        return DB::transaction(function () use ($actor, $tenant, $id, $values, $sourceId) {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $tenant = Tenant::query()->lockForUpdate()->findOrFail($tenant->id);
             Gate::forUser($actor)->authorize('viewAny', [CompositionOwnership::class, $tenant]);
@@ -33,6 +34,12 @@ final class SaveCompositionOwnership
                 throw ValidationException::withMessages(['version' => 'El borrador cambió. Recarga y revisa su contenido antes de guardar.']);
             }
             $previous = $record ? DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $record->id)->where('version', $record->version)->sole() : null;
+            $source = $sourceId ? CompositionOwnership::query()->where('tenant_id', $tenant->id)->lockForUpdate()->findOrFail($sourceId) : null;
+            if ($source) {
+                Gate::forUser($actor)->authorize('view', [$source, $tenant]);
+                abort_unless(! $record && $source->status !== 'draft' && $source->work_id === ($data['work_id'] ?? null), 422);
+                $previous = DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $source->id)->where('version', $source->version)->sole();
+            }
             $old = $previous ? json_decode($previous->snapshot, true, flags: JSON_THROW_ON_ERROR) : [];
             $parties = TenantParty::query()->where('tenant_id', $tenant->id)->whereIn('id', array_column($data['holders'], 'tenant_party_id'))->orderBy('id')->lockForUpdate()->get(['id', 'display_name', 'version'])->keyBy('id');
             $oldHolders = collect($old['holders'] ?? [])->keyBy('tenant_party_id');
@@ -45,13 +52,14 @@ final class SaveCompositionOwnership
             }
             $existing = $old['evidence_version_ids'] ?? [];
             $evidence = array_key_exists('evidence_version_ids', $data) ? $this->documents->validate($actor, $tenant, $data['evidence_version_ids'], $existing) : $existing;
+            $requirements = OwnershipConditions::requirements($data['requirements'] ?? ($old['requirements'] ?? []), $evidence);
             if (! $record) {
-                $title = $this->catalog->selected($actor, $tenant, 'work', $data['work_id']);
-                $record = CompositionOwnership::create(['tenant_id' => $tenant->id, 'work_id' => $data['work_id'], 'work_title' => $title, 'created_by' => $actor->id, 'version' => 1]);
+                $title = $source ? $source->work_title : $this->catalog->selected($actor, $tenant, 'work', $data['work_id']);
+                $record = CompositionOwnership::create(['tenant_id' => $tenant->id, 'work_id' => $data['work_id'], 'work_title' => $title, 'created_by' => $actor->id, 'version' => 1, 'source_ownership_id' => $source?->id, 'source_revision_id' => $source ? $previous->id : null]);
             } else {
                 $record->update(['version' => $record->version + 1]);
             }
-            $snapshot = ['profile' => $record->profile, 'base' => 'whole_work', 'base_percentage' => '100.000000', 'work_id' => $record->work_id, 'work_title' => $record->work_title, 'territory_mode' => $data['territory_mode'], 'country_codes' => $data['country_codes'], 'valid_from' => $data['valid_from'], 'end_mode' => $data['end_mode'], 'valid_until' => $data['valid_until'], 'source_note' => $data['source_note'], 'holders' => $holders, 'evidence_version_ids' => $evidence];
+            $snapshot = ['profile' => $record->profile, 'base' => 'whole_work', 'base_percentage' => '100.000000', 'work_id' => $record->work_id, 'work_title' => $record->work_title, 'territory_mode' => $data['territory_mode'], 'country_codes' => $data['country_codes'], 'valid_from' => $data['valid_from'], 'end_mode' => $data['end_mode'], 'valid_until' => $data['valid_until'], 'source_note' => $data['source_note'], 'holders' => $holders, 'evidence_version_ids' => $evidence, 'requirements' => $requirements];
             $json = OwnershipSnapshot::encode($snapshot);
             $revision = (string) Str::uuid();
             DB::table('composition_ownership_revisions')->insert(['id' => $revision, 'tenant_id' => $tenant->id, 'ownership_id' => $record->id, 'version' => $record->version, 'snapshot' => $json, 'payload_sha256' => hash('sha256', $json), 'recorded_by' => $actor->id, 'recorded_at' => now()]);
@@ -63,6 +71,9 @@ final class SaveCompositionOwnership
             }
             foreach ($evidence as $version) {
                 DB::table('composition_ownership_evidence')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'revision_id' => $revision, 'document_version_id' => $version]);
+            }
+            foreach ($requirements as $requirement) {
+                DB::table('composition_ownership_requirements')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'revision_id' => $revision, ...$requirement]);
             }
             $this->audit->execute($actor, $tenant, 'composition_ownership.'.($id ? 'updated' : 'created'), 'composition_ownership', $record->id, ['version' => $record->version, 'revision_id' => $revision, 'payload_sha256' => hash('sha256', $json)]);
 
