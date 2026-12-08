@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "environment": "testing / ascanio_test / 127.0.0.1:8003",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Master R1-B.2 sin composición ni audio"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de titularidad de master"
+    }
+  ],
+  "interactions": [
+    "preparer-cannot-review-own-version",
+    "empty-sensitive-fields-reviewed-on-mobile",
+    "mfa-observations-keep-draft-editable",
+    "explicit-source-decisions-and-fresh-mfa-confirm-without-activation",
+    "separate-activation-with-new-mfa",
+    "keyboard-review-history-opened",
+    "correction-copies-frozen-source-without-retiring-active-version",
+    "inertia-public-navigation-removes-rights-and-review-props"
+  ],
+  "passed": true,
+  "jsExceptions": []
+}

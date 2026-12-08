@@ -50,7 +50,8 @@ watch(
             <p class="text-sm text-muted-foreground">
                 Distribuciones privadas declaradas sobre el total de un master.
                 Los créditos musicales no asignan titularidad. La revisión
-                interna y activación se incorporarán en la siguiente entrega.
+                interna requiere otro operador autorizado; la activación es una
+                operación separada.
             </p>
             <form
                 class="flex flex-wrap items-end gap-3"

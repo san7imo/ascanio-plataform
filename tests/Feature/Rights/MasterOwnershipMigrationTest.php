@@ -10,11 +10,12 @@ use App\Modules\IdentityAccess\Actions\AcceptResourceInvitation;
 use App\Modules\IdentityAccess\Actions\ShareCatalogResource;
 use App\Modules\IdentityAccess\TenantContext;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
-use App\Modules\Rights\Actions\SaveMasterOwnership;
+use App\Modules\Rights\Data\OwnershipSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\Support\WorkspaceFixtures;
 use Tests\TestCase;
 
@@ -26,6 +27,8 @@ class MasterOwnershipMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove pristine master review before exercising executed historical schemas.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
     }
 
@@ -95,7 +98,15 @@ class MasterOwnershipMigrationTest extends TestCase
         $tenant = $this->workspaceFor($owner);
         app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $owner->id)->sole());
         $recording = app(SaveRecording::class)->execute($owner, $tenant, null, ['title' => 'Master without audio', 'contributors' => []]);
-        app(SaveMasterOwnership::class)->execute($owner, $tenant, null, ['recording_id' => $recording->id, 'holders' => [], 'territory_mode' => 'unspecified', 'country_codes' => [], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null]);
+        // Reconstruct executed B1 directly: the current model also knows B2 workflow columns.
+        // Instantiating it against B1 would cache an obsolete column list for later tests.
+        DB::transaction(function () use ($owner, $tenant, $recording) {
+            $id = (string) Str::uuid();
+            DB::table('master_ownerships')->insert(['id' => $id, 'tenant_id' => $tenant->id, 'recording_id' => $recording->id, 'recording_title' => $recording->title, 'recording_version' => 1, 'created_by' => $owner->id, 'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
+            $snapshot = ['profile' => 'master_general_v1', 'base' => 'whole_master', 'base_percentage' => '100.000000', 'recording_id' => $recording->id, 'recording_title' => $recording->title, 'recording_version' => 1, 'holders' => [], 'country_codes' => [], 'territory_mode' => 'unspecified', 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [], 'requirements' => []];
+            $json = OwnershipSnapshot::encode($snapshot);
+            DB::table('master_ownership_revisions')->insert(['id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'ownership_id' => $id, 'version' => 1, 'snapshot' => $json, 'payload_sha256' => hash('sha256', $json), 'recorded_by' => $owner->id, 'recorded_at' => now()]);
+        });
         $this->assertSame(0, DB::table('audit_events')->where('action', 'access.master_ownership.upgraded')->count());
         $this->expectException(\RuntimeException::class);
         $this->artisan('migrate:rollback', ['--step' => 1])->run();

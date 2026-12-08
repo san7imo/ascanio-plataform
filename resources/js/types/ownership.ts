@@ -84,10 +84,7 @@ export type MasterOwnershipSnapshot = Omit<
     recording_version: number;
 };
 export type MasterOwnershipRecord = MasterOwnershipSnapshot &
-    Pick<
-        OwnershipRecord,
-        'id' | 'version' | 'status' | 'can_update' | 'payload_sha256'
-    >;
+    Omit<OwnershipRecord, keyof OwnershipSnapshot>;
 export type MasterOwnershipRevision = Omit<OwnershipRevision, 'snapshot'> & {
     snapshot: MasterOwnershipSnapshot;
 };

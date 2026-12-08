@@ -313,14 +313,15 @@ class MasterOwnershipTest extends TestCase
         $this->assertDatabaseCount('master_ownerships', 0);
         $draft = $this->save($owner, $tenant, $this->values($recording->id));
         $this->assertSame(2, $draft->recording_version);
-        $this->actingAs($owner)->get(route('master-ownerships.show', [$tenant, $draft]))->assertInertia(fn (Assert $p) => $p->where('record.base', 'whole_master')->where('record.profile', 'master_general_v1')->has('record.holders', 0)->missing('record.work_id')->missing('record.work_ids')->missing('record.isrc')->missing('record.can_activate'));
+        $this->actingAs($owner)->get(route('master-ownerships.show', [$tenant, $draft]))->assertInertia(fn (Assert $p) => $p->where('record.base', 'whole_master')->where('record.profile', 'master_general_v1')->has('record.holders', 0)->missing('record.work_id')->missing('record.work_ids')->missing('record.isrc')->where('record.can_activate', false));
         $this->assertSame(0, DB::table('master_ownerships')->where('recording_id', $other->id)->count());
         $this->assertSame(1, $composition->fresh()->version);
         $this->assertDatabaseCount('composition_ownership_holders', 1);
-        foreach (['review', 'activate', 'correct'] as $action) {
-            $this->post('/workspaces/'.$tenant->id.'/master-ownerships/'.$draft->id.'/'.$action)->assertNotFound();
+        foreach (['review', 'activate'] as $action) {
+            $this->postJson('/workspaces/'.$tenant->id.'/master-ownerships/'.$draft->id.'/'.$action, ['password' => 'password', 'code' => '123456'])->assertForbidden();
         }
-        $this->assertSame(0, DB::table('permissions')->whereIn('code', ['rights.master.confirm', 'rights.master.activate'])->count());
+        $this->postJson(route('master-ownerships.correct', [$tenant, $draft]), ['version' => 1])->assertUnprocessable();
+        $this->assertSame(2, DB::table('permissions')->whereIn('code', ['rights.master.confirm', 'rights.master.activate'])->count());
     }
 
     public function test_source_requirements_are_explicit_exact_and_preserved_without_document_authority(): void

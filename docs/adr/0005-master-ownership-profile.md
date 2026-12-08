@@ -1,7 +1,7 @@
 # ADR 0005 — Perfil de titularidad general de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: decisiones adoptadas e integradas mediante PR #24; R1-B.1 local bajo revisión, R1-B.2 pendiente.
+Estado: decisiones adoptadas e integradas mediante PR #24; R1-B.1 integrado mediante PR #25; R1-B.2 local bajo revisión.
 
 ## Contexto
 

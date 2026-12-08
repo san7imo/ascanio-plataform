@@ -27,6 +27,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Support\MasterOwnershipReviewFixtures;
 use Tests\Support\OwnershipReviewFixtures;
 use Tests\Support\SyntheticDocumentEnvironment;
 use Tests\Support\WorkspaceFixtures;
@@ -34,7 +35,7 @@ use Tests\TestCase;
 
 class GovernanceRuntimeRoleTest extends TestCase
 {
-    use OwnershipReviewFixtures, WorkspaceFixtures;
+    use MasterOwnershipReviewFixtures, OwnershipReviewFixtures, WorkspaceFixtures;
 
     public function test_actual_restricted_login_can_operate_but_cannot_rewrite_audit_or_disable_its_guards(): void
     {
@@ -62,7 +63,7 @@ class GovernanceRuntimeRoleTest extends TestCase
             $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations,composition_ownerships,master_ownerships';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
             $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles,ownership_territory_codes TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,master_ownership_reviews,master_ownership_activations,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -159,13 +160,21 @@ class GovernanceRuntimeRoleTest extends TestCase
             $this->assertSame('active', $ownership->fresh()->status);
 
             app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
-            $masterValues = ['holders' => [['tenant_party_id' => $party->id, 'percentage' => '60.000001']], 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id], 'requirements' => [['document_version_id' => $version->id, 'code' => 'signature', 'description' => 'Firma exigida por esta fuente sintética']]];
+            $masterValues = ['holders' => [['tenant_party_id' => $party->id, 'percentage' => '60.000001']], 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => now()->setTimezone($tenant->timezone)->toDateString(), 'end_mode' => 'open', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id], 'requirements' => [['document_version_id' => $version->id, 'code' => 'signature', 'description' => 'Firma exigida por esta fuente sintética']]];
             $master = app(SaveMasterOwnership::class)->execute($actor, $tenant, null, [...$masterValues, 'recording_id' => $recording->id]);
             app(SaveMasterOwnership::class)->execute($actor, $tenant, $master->id, [...$masterValues, 'version' => 1]);
             $this->assertDatabaseCount('master_ownership_revisions', 2);
             $this->assertDatabaseCount('master_ownership_requirements', 2);
             $this->assertSame('draft', $master->fresh()->status);
             $this->assertSame(1, $master->fresh()->recording_version);
+            $masterReviewer = $this->masterOwnershipReviewer($tenant);
+            app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
+            app(SaveMasterOwnership::class)->execute($actor, $tenant, $master->id, [...$masterValues, 'holders' => [['tenant_party_id' => $party->id, 'percentage' => '100']], 'version' => 2]);
+            $masterRequest = $this->masterOwnershipRequest($master);
+            $masterRequest['conditions'][0]['decision'] = 'satisfied';
+            $this->masterOwnershipTransition($masterReviewer, $tenant, $master, false, $masterRequest);
+            $this->masterOwnershipTransition($masterReviewer, $tenant, $master, true);
+            $this->assertSame('active', $master->fresh()->status);
 
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
@@ -231,11 +240,12 @@ class GovernanceRuntimeRoleTest extends TestCase
                 'SET session_replication_role = replica',
                 "INSERT INTO audit_events (id,tenant_id,actor_id,actor_type,action,resource_type,resource_id,changes,occurred_at) VALUES ('".Str::uuid()."','{$tenant->id}',NULL,'migration','forged','role','".Str::uuid()."','{}',now())",
             ];
-            foreach (['revisions', 'holders', 'countries', 'evidence', 'requirements'] as $kind) {
+            foreach (['revisions', 'holders', 'countries', 'evidence', 'requirements', 'reviews', 'activations'] as $kind) {
                 $table = 'master_ownership_'.$kind;
                 array_push($forbidden, "UPDATE {$table} SET tenant_id=tenant_id", "DELETE FROM {$table}", "TRUNCATE {$table}", "ALTER TABLE {$table} DISABLE TRIGGER {$table}_immutable");
             }
             $forbidden[] = 'DROP FUNCTION check_master_ownership_revision_set()';
+            $forbidden[] = 'DROP FUNCTION validate_master_ownership_activation()';
             foreach ($forbidden as $sql) {
                 try {
                     DB::statement($sql);

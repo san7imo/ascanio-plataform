@@ -1,7 +1,9 @@
 # R1-B.1 — Borradores de titularidad de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: implementado localmente; bajo revisión, pendiente de integración en main.
+Estado: integrado mediante [PR #25](https://github.com/san7imo/ascanio-plataform/pull/25),
+main 7c8f296; CI PHP 8.3/8.4 aprobado (331 pruebas / 6790 aserciones).
+Esta nota conserva el alcance de borradores; [R1-B.2](r1-b2-master-review-activation.md) añade el workflow.
 Base: main c88ccc3, perfil integrado mediante [PR #24](https://github.com/san7imo/ascanio-plataform/pull/24).
 Decisiones: [ADR 0005](../adr/0005-master-ownership-profile.md) y [paquete R1-B](r1-master-ownership.md).
 

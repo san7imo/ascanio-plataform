@@ -25,6 +25,7 @@ use App\Modules\Parties\Actions\SavePartyConnection;
 use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
 use App\Modules\Rights\Actions\ReviewCompositionOwnership;
+use App\Modules\Rights\Actions\ReviewMasterOwnership;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use App\Modules\Rights\Actions\SaveMasterOwnership;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -125,6 +126,26 @@ try {
         $user = $user->fresh();
         $code = app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
         $app->make(ReviewCompositionOwnership::class)->execute($user, $tenant, $value, $data, new SensitiveProof('password', $code), $operation === 'activate-ownership');
+        echo json_encode(['result' => 'ok', 'id' => $value]);
+    } elseif (in_array($operation, ['confirm-master-ownership', 'activate-master-ownership'], true)) {
+        SyntheticDocumentEnvironment::configure(false);
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $revision = DB::table('master_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $value)->orderByDesc('version')->first();
+        $snapshot = json_decode($revision->snapshot, true, flags: JSON_THROW_ON_ERROR);
+        $data = ['version' => $revision->version, 'revision_id' => $revision->id, 'payload_sha256' => $revision->payload_sha256, 'request_key' => (string) Str::uuid()];
+        if ($operation === 'confirm-master-ownership') {
+            $conditions = [];
+            foreach ($snapshot['evidence_version_ids'] as $id) {
+                foreach (['signature', 'representation', 'other'] as $code) {
+                    $conditions[] = ['document_version_id' => $id, 'code' => $code, 'decision' => 'not_applicable', 'justification' => 'Fuente sintética sin este requisito declarado.'];
+                }
+            }
+            $data += ['decision' => 'confirmed', 'conditions' => $conditions, 'justification' => 'Revisión documental sintética concurrente, sin efecto legal.'];
+        }
+        $user = $user->fresh();
+        $code = app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
+        $app->make(ReviewMasterOwnership::class)->execute($user, $tenant, $value, $data, new SensitiveProof('password', $code), $operation === 'activate-master-ownership');
         echo json_encode(['result' => 'ok', 'id' => $value]);
     } elseif ($operation === 'edit-ownership') {
         $tenant = Tenant::findOrFail($targetId);
