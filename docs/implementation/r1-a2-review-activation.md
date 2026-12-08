@@ -1,7 +1,9 @@
 # R1-A.2 — Revisión independiente y activación de titularidad
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: implementación local en revisión. [R1-A.1](r1-a1-ownership-drafts.md) está
+Estado: integrado mediante [PR #23](https://github.com/san7imo/ascanio-plataform/pull/23),
+main a681539, con CI PHP 8.3/8.4 aprobado (313 pruebas / 6156 aserciones).
+Operación O0/O1 pendiente. [R1-A.1](r1-a1-ownership-drafts.md) está
 integrado mediante [PR #22](https://github.com/san7imo/ascanio-plataform/pull/22),
 main 4f25a44, con CI PHP 8.3/8.4 aprobado (297 pruebas / 5894 aserciones).
 Este paquete ejecuta [ADR 0004](../adr/0004-first-composition-ownership-profile.md)
@@ -165,11 +167,15 @@ TOTP real y archivos sintéticos en ascanio_test exclusivamente. Comprueba obser
 confirmación sin activación, activación con otro código, corrección sin retiro,
 limpieza de campos sensibles, teclado, vistas móviles y salida pública sin props
 privados. La demo existente mantiene su MFA/datos y uploads=false. Se cerraron el
-servidor de pruebas y navegador aislados. La CI del PR comprobará PHP 8.3/8.4;
+servidor de pruebas y navegador aislados. La CI de PR #23 aprobó PHP 8.3/8.4 con 313 pruebas / 6156 aserciones en cada versión;
 estas evidencias no acreditan operación en Kroma.
 
 Este paquete cierra técnicamente **el primer perfil R1-A** al completar revisión,
-activación, regresión y UI; queda en revisión/integración. El **R1 general** no
+activación, regresión y UI; está integrado. El **R1 general** no
 queda completo: autoría porcentual, masters, administración/cobro, otros perfiles,
 R2/R3 y contratos/Registration siguen pendientes y requieren sus decisiones.
 O0/O1, datos/archivos reales, recuperación y publicación continúan pendientes.
+
+Siguiente perfil elegido por el titular: [R1-B — masters](r1-master-ownership.md),
+con [ADR 0005](../adr/0005-master-ownership-profile.md). Su implementación es
+independiente y todavía pendiente; la evidencia anterior no acredita masters.
