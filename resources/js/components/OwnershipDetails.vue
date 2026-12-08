@@ -7,13 +7,22 @@ import {
 } from '@/lib/ownerships';
 import { download } from '@/routes/documents';
 import type { OwnershipSnapshot } from '@/types/ownership';
-defineProps<{ snapshot: OwnershipSnapshot; workspaceId: string }>();
+defineProps<{
+    snapshot: Omit<OwnershipSnapshot, 'work_id' | 'work_title'>;
+    workspaceId: string;
+}>();
 </script>
 <template>
     <div class="grid min-w-0 gap-5">
         <section class="grid gap-3" aria-label="Titulares declarados">
             <h2 class="font-semibold">
-                Titulares · base total de la composición (100%)
+                Titulares ·
+                {{
+                    snapshot.base === 'whole_master'
+                        ? 'base total del master'
+                        : 'base total de la composición'
+                }}
+                (100%)
             </h2>
             <ul class="grid gap-2">
                 <li

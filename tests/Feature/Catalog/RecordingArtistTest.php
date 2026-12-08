@@ -266,12 +266,13 @@ class RecordingArtistTest extends TestCase
         $this->actingAs($owner)->patch(route($prefix.'.update', [$tenant, $record]), [...$this->values($kind, 'Revisión dos'), 'version' => 1])->assertRedirect();
         $this->patchJson(route($prefix.'.update', [$tenant, $record]), [...$this->values($kind, 'Obsoleto'), 'version' => 1])->assertUnprocessable()->assertJsonValidationErrors('version');
         $this->assertSame(2, $record->fresh()->version);
+        // Exercise the immutable trigger even when master ownership references a Recording revision.
         foreach (['update', 'delete', 'truncate'] as $operation) {
             try {
                 DB::transaction(function () use ($kind, $operation) {
                     $table = $kind->value.'_revisions';
                     match ($operation) {
-                        'update' => DB::table($table)->update(['snapshot' => '{}']),'delete' => DB::table($table)->delete(),'truncate' => DB::statement('TRUNCATE '.$table)
+                        'update' => DB::table($table)->update(['snapshot' => '{}']),'delete' => DB::table($table)->delete(),'truncate' => DB::statement('TRUNCATE '.$table.' CASCADE')
                     };
                 });
                 $this->fail('Revision mutation must fail.');

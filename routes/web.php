@@ -14,6 +14,7 @@ use App\Http\Controllers\Parties\TenantPartyController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\ResourceInvitationClaimController;
 use App\Http\Controllers\Rights\CompositionOwnershipController;
+use App\Http\Controllers\Rights\MasterOwnershipController;
 use App\Http\Controllers\TeamInvitationClaimController;
 use App\Http\Controllers\Workspaces\GovernanceController;
 use App\Http\Controllers\Workspaces\TeamInvitationController;
@@ -95,6 +96,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('composition-ownerships/{ownership}', [CompositionOwnershipController::class, 'show'])->whereUuid('ownership')->name('composition-ownerships.show');
             Route::get('composition-ownerships/{ownership}/edit', [CompositionOwnershipController::class, 'edit'])->whereUuid('ownership')->name('composition-ownerships.edit');
             Route::patch('composition-ownerships/{ownership}', [CompositionOwnershipController::class, 'update'])->whereUuid('ownership')->middleware('throttle:30,1')->name('composition-ownerships.update');
+            Route::get('master-ownerships', [MasterOwnershipController::class, 'index'])->name('master-ownerships.index');
+            Route::get('master-ownerships/create', [MasterOwnershipController::class, 'create'])->name('master-ownerships.create');
+            Route::post('master-ownerships', [MasterOwnershipController::class, 'store'])->middleware('throttle:30,1')->name('master-ownerships.store');
+            Route::get('master-ownerships/{ownership}', [MasterOwnershipController::class, 'show'])->whereUuid('ownership')->name('master-ownerships.show');
+            Route::get('master-ownerships/{ownership}/edit', [MasterOwnershipController::class, 'edit'])->whereUuid('ownership')->name('master-ownerships.edit');
+            Route::patch('master-ownerships/{ownership}', [MasterOwnershipController::class, 'update'])->whereUuid('ownership')->middleware('throttle:30,1')->name('master-ownerships.update');
 
             foreach (['party-relationships' => 'relationship', 'party-affiliations' => 'affiliation'] as $prefix => $kind) {
                 Route::get($prefix, [PartyConnectionController::class, 'index'])->defaults('connection_kind', $kind)->name($prefix.'.index');

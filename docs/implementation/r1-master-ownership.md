@@ -1,9 +1,10 @@
 # R1-B — Titularidad general de masters
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil y contrato de implementación definidos; **sin código de titularidad
-de masters todavía**. Base main a681539, [PR #23](https://github.com/san7imo/ascanio-plataform/pull/23),
-integra R1-A.2 con CI PHP 8.3/8.4 aprobado (313 pruebas / 6156 aserciones).
+Estado: perfil integrado mediante [PR #24](https://github.com/san7imo/ascanio-plataform/pull/24),
+main c88ccc3. **R1-B.1 implementado localmente, pendiente de integración**;
+[entrega de borradores](r1-b1-master-ownership-drafts.md). R1-B.2 revisión/activación
+sigue pendiente. R1-A.2 continúa integrado mediante PR #23, main a681539.
 Decisiones del titular: [ADR 0005](../adr/0005-master-ownership-profile.md).
 
 ## Perfil acordado
@@ -49,15 +50,15 @@ un contenedor con resource_type/resource_id libres.
 
 ### Referencias y persistencia
 
-Rights poseerá expedientes tipados de master con recording_id, capturas de título
+R1-B.1 incorpora expedientes tipados de master con recording_id, capturas de título
 /procedencia, perfil fijo y revisión optimista. Revisiones, titulares, países,
 fuentes y requisitos llevarán tenant_id y FKs compuestas a padres reales del
 mismo tenant. Los enlaces de revisión/activación y corrección apuntarán a
 revisiones exactas del caso master, nunca a una Work o revisión de composición.
 
-La nomenclatura propuesta es master_ownerships y sus tablas de revisiones,
-titulares, países, evidencia y requisitos; revisión/activación se añadirán al
-entregar sus operaciones. Es un diseño pendiente, no un inventario implementado.
+R1-B.1 usa master_ownerships y sus tablas de revisiones, titulares, países,
+evidencia y requisitos. Revisión/activación se añadirán al entregar R1-B.2;
+sus enlaces y guards de workflow todavía son diseño pendiente.
 Titulares se capturan con nombre/procedencia local; ediciones posteriores de
 Parties o Catalog no reescriben esos snapshots o datos congelados.
 
@@ -134,7 +135,7 @@ retroactiva por el mero hecho de preparar una corrección.
 | Paso | Alcance autorizado por la tarea del paso | Cierre |
 |---|---|---|
 | R1-B.0, esta preparación | Decisiones, auditoría de reutilización y matriz de aceptación | ADR 0005, este paquete y seguimiento actualizados; sin simular código master |
-| R1-B.1, siguiente implementación | Esquema y borradores privados tipados a Recording, porcentajes exactos, alcance, fuentes/requisitos, historia, permisos y formularios | Aislamiento/FKs, precisión, conjuntos sellados, versión optimista, migración, runtime, concurrencia y UI probados en PostgreSQL; no confirma/activa aún |
+| R1-B.1, implementado localmente bajo revisión | Esquema y borradores privados tipados a Recording, porcentajes exactos, alcance, fuentes/requisitos, historia, permisos y formularios | Aislamiento/FKs, precisión, conjuntos sellados, versión optimista, migración, runtime, concurrencia y UI probados en PostgreSQL; no confirma/activa aún |
 | R1-B.2 | Observaciones/revisión interna, confirmación, activación independiente, MFA, condiciones, corrección y conflictos | Caso válido con segundo operador; negativas, reintentos, concurrencia, evidencia actual y congelación probados; regresión R1-A incluida |
 | Cierre R1-B | Regresión, capturas/documentación, integración | Ambos pasos completos; se distingue cierre técnico, integración y operación O0/O1 |
 
@@ -175,15 +176,17 @@ ni se implementan esos procesos anticipadamente.
 - Formularios españoles, dos cuentas sintéticas, teclado/móvil, limpieza de
   contraseña/código/defaults y navegación pública sin props master.
 
-## Verificación de esta preparación
+## Verificación y estado por paquete
 
-Solo se modifica documentación. No hay migraciones, permisos, porcentajes o UI
-master persistidos; no se presentan como aprobadas las pruebas de la matriz.
-La base R1-A integrada aprobó 313 pruebas / 6156 aserciones y CI PHP 8.3/8.4;
-esa evidencia pertenece a composiciones y su regresión, no a masters inexistentes.
-Esta preparación requiere revisión de consistencia, enlaces/fences y
-git diff --check. Los checks de aplicación se ejecutarán en R1-B.1/R1-B.2.
+La preparación del perfil se integró mediante PR #24 como documentación: sus
+checks no acreditaban código master. La evidencia R1-A de 313 pruebas / 6156
+aserciones pertenece a la base de composiciones, no al cierre de masters.
 
-La demo y su MFA permanecen como estaban, con cargas reales deshabilitadas.
+La [entrega R1-B.1](r1-b1-master-ownership-drafts.md) registra esquema, permisos,
+formularios y checks realmente ejecutados. Su demo añade únicamente un borrador
+sintético; el MFA de la cuenta se conserva y las cargas reales siguen deshabilitadas.
+R1-B.2 y la matriz de confirmación/activación permanecen pendientes.
+
 No se migra o despliega en Kroma. O0/O1 siguen condicionando archivos/datos reales;
-los tests de masters usarán adaptadores/documentos sintéticos solo en aislamiento.
+los tests de masters usan adaptadores/documentos sintéticos solo en aislamiento.
+No autoriza todos los perfiles R1, R2/R3, firma, contratos, CWR, royalties o pagos.
