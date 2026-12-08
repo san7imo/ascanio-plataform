@@ -1,27 +1,32 @@
 # R1-C — Administración de composiciones
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil elegido; [propuesta ADR 0006](../adr/0006-composition-administration-profile.md)
-pendiente de decisión del titular. Paquete ejecutable propuesto, no adoptado.
-Sin código, migraciones, permisos o mandatos de administración implementados.
-Base main 081d2d7 integra [R1-B.2 mediante PR #26](https://github.com/san7imo/ascanio-plataform/pull/26),
-con CI PHP 8.3/8.4 aprobado (350 pruebas / 7105 aserciones).
+Estado: perfil elegido; [R1-C.1](r1-c1-composition-administration-drafts.md)
+implementado localmente para revisión. [ADR 0006](../adr/0006-composition-administration-profile.md)
+distingue el alcance inicial de borradores de las reglas de R1-C.2 aún propuestas.
+La base de revisión main 081d2d7 integra R1-B.2 mediante PR #26, con CI PHP 8.3/8.4
+aprobado (350 pruebas / 7105 aserciones en esa entrega).
 
 ## Decisiones
 
 El titular eligió administración de composiciones como siguiente perfil Rights.
-La base/número de mandantes, derechos cubiertos y controles de solapamiento/activación
-se están concretando con el titular; no son valores económicos por defecto.
+La continuación actual desarrolla solo borradores bajo el supuesto anunciado:
+un administrador, un mandante/interés exacto y administración general. El usuario
+introduce cada porcentaje, territorio y fecha; no hay valores económicos
+completados automáticamente. Confirmación/activación y coexistencia siguen
+pendientes de decisión expresa.
 
-## Propuesta concreta pendiente de adoptar
+## Borradores actuales y propuesta de activación
 
-La [ADR 0006 propuesta](../adr/0006-composition-administration-profile.md) reúne
-las decisiones pendientes en una elección: un administrador y un mandante por
-expediente, porcentaje sobre su interés exacto activado, administración general,
-alcance contenido en la fuente, revisión independiente/MFA y activación separada,
-sin mandatos solapados sobre el mismo interés. El titular puede modificarla o
-limitar la primera entrega a borradores. No se toma continuar o el paso del tiempo
-como respuesta afirmativa a esas reglas económicas y de activación.
+[R1-C.1](r1-c1-composition-administration-drafts.md) permite preparar datos sobre
+una participación positiva exacta de titularidad general activada. Conserva
+fuente, nombres, evidencia y revisiones inmutables. No existen rutas ni capacidades
+de confirmación/activación de mandatos.
+
+La [ADR 0006](../adr/0006-composition-administration-profile.md) mantiene propuestos
+la revisión independiente/MFA, activación separada y tratamiento de coexistencia.
+Continuar no se interpreta como aceptación expresa de esos controles. Los pasos
+siguientes requieren esa decisión, no la mera existencia de estos borradores.
 
 ## Auditoría de reutilización
 
@@ -64,15 +69,16 @@ decimales, el equivalente sobre la obra puede necesitar catorce:
 Los ejemplos se comprobaron con aritmética Decimal de precisión suficiente.
 No son porcentajes asignados por defecto. OwnershipPercentage valida entradas
 de seis decimales, pero su formato no debe recortar este resultado compuesto.
-La implementación necesitará una representación derivada exacta, de solo lectura;
-no persistirá un segundo porcentaje actual editable ni redondeará a seis decimales
+R1-C.1 usa una representación derivada exacta, de solo lectura;
+no persiste un segundo porcentaje actual editable ni redondea a seis decimales
 para hacerlo pasar por una cuota de la obra. Exportaciones futuras tendrán su
 política de precisión propia y explícita; aquí no hay mapping de sociedades/CWR.
 
-## Contrato técnico propuesto
+## Contrato técnico
 
-Lo siguiente concreta cómo ejecutar la propuesta si el titular la acepta. No
-habilita implementación mientras falten sus decisiones.
+Fuente, borradores, precisión, evidencia y revisiones corresponden a R1-C.1.
+Los párrafos de confirmación/activación y coexistencia describen la propuesta
+pendiente de R1-C.2; no son funcionalidad entregada.
 
 ### Fuente e invariantes
 
@@ -130,13 +136,12 @@ borrador de corrección no elimina el conflicto ni retira el registro anterior.
 
 | Paso | Contenido | Condición de inicio/cierre |
 |---|---|---|
-| R1-C.0 | Auditoría, ADR propuesta, base/alcance/activación y matriz de aceptación | Decisión del titular registrada; hasta entonces el PR sigue como borrador |
-| R1-C.1 | Fuente tipada, borradores privados, porcentaje/base explícitos, equivalente exacto, evidencia, revisiones, permisos y UI | Aislamiento, FKs, precisión, historia, upgrade, runtime, concurrencia y formularios verificados; todavía no activa mandatos |
+| R1-C.0 | Auditoría, alcance inicial y propuesta de activación | Perfil elegido; supuestos de borrador documentados; controles de activación pendientes |
+| R1-C.1 local para revisión | Fuente tipada, borradores privados, porcentaje/base explícitos, equivalente exacto, evidencia, revisiones, permisos y UI | Aislamiento, FKs, precisión, historia, upgrade, runtime, concurrencia y formularios verificados; todavía no activa mandatos |
 | R1-C.2, si se elige | Observaciones, confirmación independiente, activación, fuente/alcance vigentes, MFA, correcciones y conflictos | Caso válido con dos cuentas y negativos/reintentos/carreras probados; regresión de ownership preservada |
 
-La aceptación de esta propuesta no autoriza todos los pasos de implementación a
-la vez: cada tarea/continuación toma su entrega concreta. Si el titular elige
-solo borradores, R1-C.2 no se presentará como parte ya acordada.
+Cada continuación toma una entrega concreta. La actual se limita a R1-C.1;
+R1-C.2 no se presenta como parte ya acordada ni se habilita por guardar un borrador.
 
 ## Matriz de aceptación propuesta
 
@@ -170,11 +175,11 @@ permisos de aplicación por su condición profesional. Los mandatos no enlazan
 cuentas automáticamente. Grants de Work, Recording o Documents no conceden
 consulta o modificación de Rights.
 
-El código futuro será tipado a Work y al interés fuente, con tenant_id/FKs
-compuestas, capacidades reales del paso, queries/proyecciones acotadas, historia
+El módulo queda tipado a Work y al interés fuente, con tenant_id/FKs
+compuestas, capacidades propias, queries/proyecciones acotadas, historia
 inmutable y auditoría redactada. No se modifican migraciones ejecutadas ni se
 crean SplitVersions/ContractVersions inexistentes. Nuevos ADR deben indicar
 expresamente qué decisiones sustituyen.
 
-Esta preparación no completa R1 ni autoriza todos sus perfiles, R2/R3, firma,
+Estos borradores no completan R1 ni autorizan todos sus perfiles, R2/R3, firma,
 contratos, CWR, royalties o pagos. O0/O1 y cargas reales permanecen pendientes.

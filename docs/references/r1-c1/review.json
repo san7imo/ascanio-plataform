@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Bogota",
+  "database": "ascanio_test",
+  "syntheticOnly": true,
+  "uploadsEnabled": false,
+  "pages": [
+    {
+      "path": "/workspaces/01a253ce-984b-729a-9e0c-776f70b95971/composition-administrations/create",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Crear borrador de administración"
+    },
+    {
+      "path": "/workspaces/01a253ce-984b-729a-9e0c-776f70b95971/composition-administrations/01a253ce-a2c8-7106-9292-78a4b548f34c/edit",
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de administración"
+    },
+    {
+      "path": "/workspaces/01a253ce-984b-729a-9e0c-776f70b95971/composition-administrations/01a253ce-a2c8-7106-9292-78a4b548f34c",
+      "width": 1440,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "path": "/workspaces/01a253ce-984b-729a-9e0c-776f70b95971/composition-administrations/01a253ce-a2c8-7106-9292-78a4b548f34c",
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    }
+  ],
+  "interactions": [
+    "explicit-positive-activated-interest-base-60-administered-50-equivalent-30",
+    "mandate-evidence-not-inherited",
+    "optimistic-edit-two-frozen-revisions-and-readonly-source",
+    "derived-equivalent-exact-to-fourteen-decimals",
+    "keyboard-history-opened",
+    "seventh-decimal-and-territory-outside-source-rejected",
+    "scoped-search-empty-results",
+    "inertia-public-navigation-clears-private-props"
+  ],
+  "passed": true,
+  "jsExceptions": []
+}

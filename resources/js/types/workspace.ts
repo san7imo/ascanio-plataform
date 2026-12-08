@@ -3,6 +3,7 @@ export type Workspace = {
     name: string;
     locale: string;
     timezone: string;
+    can_view_administrations: boolean;
     can_view_master_ownerships: boolean;
     can_view_ownerships: boolean;
     can_view_relationships: boolean;

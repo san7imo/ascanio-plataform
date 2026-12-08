@@ -13,6 +13,7 @@ use App\Http\Controllers\Parties\PartyConnectionController;
 use App\Http\Controllers\Parties\TenantPartyController;
 use App\Http\Controllers\PublicSiteController;
 use App\Http\Controllers\ResourceInvitationClaimController;
+use App\Http\Controllers\Rights\CompositionAdministrationController;
 use App\Http\Controllers\Rights\CompositionOwnershipController;
 use App\Http\Controllers\Rights\MasterOwnershipController;
 use App\Http\Controllers\TeamInvitationClaimController;
@@ -105,6 +106,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('master-ownerships/{ownership}', [MasterOwnershipController::class, 'show'])->whereUuid('ownership')->name('master-ownerships.show');
             Route::get('master-ownerships/{ownership}/edit', [MasterOwnershipController::class, 'edit'])->whereUuid('ownership')->name('master-ownerships.edit');
             Route::patch('master-ownerships/{ownership}', [MasterOwnershipController::class, 'update'])->whereUuid('ownership')->middleware('throttle:30,1')->name('master-ownerships.update');
+            Route::get('composition-administrations', [CompositionAdministrationController::class, 'index'])->name('composition-administrations.index');
+            Route::get('composition-administrations/create', [CompositionAdministrationController::class, 'create'])->name('composition-administrations.create');
+            Route::post('composition-administrations', [CompositionAdministrationController::class, 'store'])->middleware('throttle:30,1')->name('composition-administrations.store');
+            Route::get('composition-administrations/{administration}', [CompositionAdministrationController::class, 'show'])->whereUuid('administration')->name('composition-administrations.show');
+            Route::get('composition-administrations/{administration}/edit', [CompositionAdministrationController::class, 'edit'])->whereUuid('administration')->name('composition-administrations.edit');
+            Route::patch('composition-administrations/{administration}', [CompositionAdministrationController::class, 'update'])->whereUuid('administration')->middleware('throttle:30,1')->name('composition-administrations.update');
 
             foreach (['party-relationships' => 'relationship', 'party-affiliations' => 'affiliation'] as $prefix => $kind) {
                 Route::get($prefix, [PartyConnectionController::class, 'index'])->defaults('connection_kind', $kind)->name($prefix.'.index');

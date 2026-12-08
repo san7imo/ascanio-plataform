@@ -26,6 +26,7 @@ use App\Modules\Parties\Actions\SaveTenantParty;
 use App\Modules\Parties\Data\ConnectionKind;
 use App\Modules\Rights\Actions\ReviewCompositionOwnership;
 use App\Modules\Rights\Actions\ReviewMasterOwnership;
+use App\Modules\Rights\Actions\SaveCompositionAdministration;
 use App\Modules\Rights\Actions\SaveCompositionOwnership;
 use App\Modules\Rights\Actions\SaveMasterOwnership;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -147,6 +148,11 @@ try {
         $code = app(Google2FA::class)->getCurrentOtp(decrypt($user->two_factor_secret));
         $app->make(ReviewMasterOwnership::class)->execute($user, $tenant, $value, $data, new SensitiveProof('password', $code), $operation === 'activate-master-ownership');
         echo json_encode(['result' => 'ok', 'id' => $value]);
+    } elseif ($operation === 'edit-administration') {
+        $tenant = Tenant::findOrFail($targetId);
+        $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
+        $result = $app->make(SaveCompositionAdministration::class)->execute($user, $tenant, $value, ['version' => 1, 'administrator_party_id' => null, 'percentage' => '33.333333', 'territory_mode' => 'unspecified', 'country_codes' => [], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => 'Concurrent administration draft '.$worker]);
+        echo json_encode(['result' => 'ok', 'id' => $result->id]);
     } elseif ($operation === 'edit-ownership') {
         $tenant = Tenant::findOrFail($targetId);
         $app->make(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $userId)->sole());
