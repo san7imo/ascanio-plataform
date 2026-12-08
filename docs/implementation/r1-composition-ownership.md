@@ -5,7 +5,8 @@ Estado: [R1-A.1](r1-a1-ownership-drafts.md) integrado, main 4f25a44 / PR #22;
 [R1-A.2](r1-a2-review-activation.md) integrado mediante PR #23, main a681539,
 con CI PHP 8.3/8.4 aprobado (313 pruebas / 6156 aserciones).
 Primer caso R1-A cerrado técnicamente; el R1 general y O0/O1 siguen pendientes.
-Siguiente perfil elegido: [R1-B — masters](r1-master-ownership.md).
+El perfil [R1-B — masters](r1-master-ownership.md) también está integrado mediante PR #26.
+Siguiente perfil elegido: [administración de composiciones](r1-composition-administration.md).
 Base main 9b131a9: P2 integrado mediante [PR #20](https://github.com/san7imo/ascanio-plataform/pull/20),
 con CI PHP 8.3/8.4 y auditorías aprobados antes del merge.
 Decisiones de producto: [ADR 0004](../adr/0004-first-composition-ownership-profile.md).
