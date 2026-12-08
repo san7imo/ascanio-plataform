@@ -1,7 +1,8 @@
 # R1-C — Administración de composiciones
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil elegido por el titular; preparación de reglas y paquete ejecutable.
+Estado: perfil elegido; [propuesta ADR 0006](../adr/0006-composition-administration-profile.md)
+pendiente de decisión del titular. Paquete ejecutable propuesto, no adoptado.
 Sin código, migraciones, permisos o mandatos de administración implementados.
 Base main 081d2d7 integra [R1-B.2 mediante PR #26](https://github.com/san7imo/ascanio-plataform/pull/26),
 con CI PHP 8.3/8.4 aprobado (350 pruebas / 7105 aserciones).
@@ -11,6 +12,16 @@ con CI PHP 8.3/8.4 aprobado (350 pruebas / 7105 aserciones).
 El titular eligió administración de composiciones como siguiente perfil Rights.
 La base/número de mandantes, derechos cubiertos y controles de solapamiento/activación
 se están concretando con el titular; no son valores económicos por defecto.
+
+## Propuesta concreta pendiente de adoptar
+
+La [ADR 0006 propuesta](../adr/0006-composition-administration-profile.md) reúne
+las decisiones pendientes en una elección: un administrador y un mandante por
+expediente, porcentaje sobre su interés exacto activado, administración general,
+alcance contenido en la fuente, revisión independiente/MFA y activación separada,
+sin mandatos solapados sobre el mismo interés. El titular puede modificarla o
+limitar la primera entrega a borradores. No se toma continuar o el paso del tiempo
+como respuesta afirmativa a esas reglas económicas y de activación.
 
 ## Auditoría de reutilización
 
@@ -57,6 +68,100 @@ La implementación necesitará una representación derivada exacta, de solo lect
 no persistirá un segundo porcentaje actual editable ni redondeará a seis decimales
 para hacerlo pasar por una cuota de la obra. Exportaciones futuras tendrán su
 política de precisión propia y explícita; aquí no hay mapping de sociedades/CWR.
+
+## Contrato técnico propuesto
+
+Lo siguiente concreta cómo ejecutar la propuesta si el titular la acepta. No
+habilita implementación mientras falten sus decisiones.
+
+### Fuente e invariantes
+
+- Referencias tipadas a la participación exacta de composition_ownership_holders,
+  su revisión/ownership y su activación, mediante FKs compuestas del mismo tenant.
+  Si falta un UNIQUE compuesto para un enlace, se agregará en una migración
+  nueva; no se reescribirá el historial de migraciones.
+- Work, mandante, porcentaje base y alcance fuente se derivan y validan en servidor.
+  El cliente no puede establecer una base, fuente o mandante incongruentes ni
+  seleccionar tablas con resource_type/resource_id libres.
+- La fuente debe identificar una participación positiva en una titularidad
+  activada. No bastan un crédito, un borrador, confirmación sin activación o un
+  snapshot de otra obra/tenant. Estado activado y vigencia aplicable se comprueban
+  por separado; un registro histórico no concede un intervalo infinito.
+- El porcentaje administrado se captura expresamente; null o cero no se completan
+  al 100%. Bajo esta propuesta un mandato parcial positivo puede confirmarse;
+  no se reutiliza la regla de ownership que exige asignar un total del 100%.
+- Un administrador y un mandante quedan capturados por revisión con sus nombres
+  y procedencia local. Cambiar perfiles de Parties o un título de catálogo no
+  reescribe versiones anteriores ni enlaza cuentas por semejanza.
+
+### Alcance, evidencia y estado
+
+Países/áreas deben ser subconjunto de los de la fuente. Mundial solo se permite
+si la fuente es mundial. Inicio/fin inclusivos deben quedar dentro de su intervalo;
+un fin abierto no cabe dentro de una fuente con fin definido. No hay fechas o
+territorios automáticos. Datos incompletos de preparación conservan bloqueos;
+las contradicciones de fechas o referencias ajenas se rechazan.
+
+La evidencia del mandato se selecciona expresamente. Las fuentes de ownership no
+se copian automáticamente como prueba de poder administrar. Consultar metadata
+o descargar archivos exige autorización independiente en Documents. Una fuente
+anterior no disponible se conserva en historia y bloquea el paso que la requiere;
+no se reemplaza por la versión más nueva del documento.
+
+Revisiones, fuentes y condiciones se sellan transaccionalmente: impedir INSERT
+tardío además de UPDATE/DELETE/TRUNCATE. Ediciones exigen versión optimista y
+crean otra revisión con hash, actor real y UTC; no sobrescriben datos congelados.
+Los permisos informáticos de preparación/revisión/activación son propios del perfil.
+Grants de Work u ownership no los conceden por propagación.
+
+Si se elige revisión/activación, confirmar requerirá datos completos, evidencia
+exacta disponible y revisión interna documentada. Activar revalidará fuente,
+condiciones, capacidades, MFA, bytes/checksum, alcance y ausencia de conflictos.
+Los reintentos serán idempotentes con autoridad actual; auditoría, eventos y
+consumo MFA se confirmarán o revertirán en la misma transacción.
+
+El guard de coexistencia propuesto bloqueará el interés fuente durante la
+activación. Un país y un día en común bastan para bloquear otro mandato activado,
+incluso 50% + 50%; no se inferirá que son porciones complementarias. Intereses de
+mandantes distintos se evalúan por separado. Cambiar administrador o crear un
+borrador de corrección no elimina el conflicto ni retira el registro anterior.
+
+### Entregas propuestas
+
+| Paso | Contenido | Condición de inicio/cierre |
+|---|---|---|
+| R1-C.0 | Auditoría, ADR propuesta, base/alcance/activación y matriz de aceptación | Decisión del titular registrada; hasta entonces el PR sigue como borrador |
+| R1-C.1 | Fuente tipada, borradores privados, porcentaje/base explícitos, equivalente exacto, evidencia, revisiones, permisos y UI | Aislamiento, FKs, precisión, historia, upgrade, runtime, concurrencia y formularios verificados; todavía no activa mandatos |
+| R1-C.2, si se elige | Observaciones, confirmación independiente, activación, fuente/alcance vigentes, MFA, correcciones y conflictos | Caso válido con dos cuentas y negativos/reintentos/carreras probados; regresión de ownership preservada |
+
+La aceptación de esta propuesta no autoriza todos los pasos de implementación a
+la vez: cada tarea/continuación toma su entrega concreta. Si el titular elige
+solo borradores, R1-C.2 no se presentará como parte ya acordada.
+
+## Matriz de aceptación propuesta
+
+- Mandato parcial: administrar 50% de un interés del 60% muestra 30% derivado y
+  conserva intacto el 60% de ownership, sin generar fee, collection o CWR.
+- Seis decimales en entradas; catorce en el equivalente cuando corresponda;
+  producto mínimo, 0/100, null, precisión excesiva, float/exponente y límites.
+- Fuente ajena, revisión de otra obra, titular incorrecto, propiedad sin activar,
+  participación cero y cruce de tenant fallan. Cambios de nombres no reasignan fuente.
+- Territorio dentro/fuera de la fuente, mundial contra países, fin abierto con
+  fin fuente definido, límites inclusivos y fechas sin declarar.
+- Evidencia del mandato explícita, exacta y separada; nuevos documentos no limpios,
+  bytes ausentes/corruptos, permiso perdido y condición pendiente bloquean.
+- Cuenta en A/B sin permisos persistentes; búsquedas/conteos/historia/selectores
+  acotados; ausencia/revocación de contexto y grants de catálogo insuficientes.
+- Historial y conjuntos sellados; no INSERT posterior, cambios de fuente o
+  porcentajes paralelos editables; un borrador nuevo no retira una activación.
+- Si se elige C.2: preparadores excluidos, revisión y activación distintas, códigos
+  MFA nuevos, reintentos idénticos sin duplicados y fallo de auditoría con rollback.
+- Si se elige C.2: mismo interés/país/fecha solapados bloquean, incluso porcentajes
+  parciales; intereses diferentes no se mezclan. Confirmar no activa ni termina otro mandato.
+- Upgrade conserva R1-A/R1-B, datos/grants/epochs; LOGIN restringido sin DDL o
+  reescritura de historia; carreras sobre versiones y activaciones con un resultado consistente.
+- UI española, teclado/móvil, campos de credenciales limpios y navegación pública
+  sin props privados; solo fixtures sintéticos y PostgreSQL para las comprobaciones.
 
 ## Límites que permanecen
 
