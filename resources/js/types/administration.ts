@@ -44,6 +44,14 @@ export interface AdministrationRecord extends AdministrationSnapshot {
     status: string;
     payload_sha256: string;
     can_update: boolean;
+    revision_id: string;
+    activated_at: string | null;
+    can_review: boolean;
+    can_activate: boolean;
+    can_correct: boolean;
+    is_preparer: boolean;
+    preparation_blockers: string[];
+    source_administration_id: string | null;
 }
 export interface AdministrationRevision {
     version: number;

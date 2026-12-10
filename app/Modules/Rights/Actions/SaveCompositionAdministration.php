@@ -22,9 +22,9 @@ final class SaveCompositionAdministration
 {
     public function __construct(private RecordAudit $audit, private AdministrationSourceQueries $sources, private EvidenceVersionQueries $documents) {}
 
-    public function execute(User $actor, Tenant $tenant, ?string $id, array $values): CompositionAdministration
+    public function execute(User $actor, Tenant $tenant, ?string $id, array $values, ?string $correctionId = null): CompositionAdministration
     {
-        return DB::transaction(function () use ($actor, $tenant, $id, $values) {
+        return DB::transaction(function () use ($actor, $tenant, $id, $values, $correctionId) {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $tenant = Tenant::query()->lockForUpdate()->findOrFail($tenant->id);
             Gate::forUser($actor)->authorize('viewAny', [CompositionAdministration::class, $tenant]);
@@ -35,6 +35,12 @@ final class SaveCompositionAdministration
                 throw ValidationException::withMessages(['version' => 'El borrador cambió. Recarga antes de guardar.']);
             }
             $previous = $record ? DB::table('composition_administration_revisions')->where('tenant_id', $tenant->id)->where('administration_id', $record->id)->where('version', $record->version)->sole() : null;
+            $correction = $correctionId ? CompositionAdministration::query()->where('tenant_id', $tenant->id)->lockForUpdate()->findOrFail($correctionId) : null;
+            if ($correction) {
+                Gate::forUser($actor)->authorize('view', [$correction, $tenant]);
+                abort_unless(! $record && $correction->status !== 'draft' && $correction->source_revision_id === ($data['source_revision_id'] ?? null) && $correction->mandant_party_id === ($data['mandant_party_id'] ?? null), 422);
+                $previous = DB::table('composition_administration_revisions')->where('tenant_id', $tenant->id)->where('administration_id', $correction->id)->where('version', $correction->version)->sole();
+            }
             $old = $previous ? json_decode($previous->snapshot, true, flags: JSON_THROW_ON_ERROR) : [];
             $origin = $this->sources->selected($actor, $tenant, $record?->source_revision_id ?? $data['source_revision_id'], $record?->mandant_party_id ?? $data['mandant_party_id']);
             $source = $origin['source'];
@@ -52,7 +58,7 @@ final class SaveCompositionAdministration
                 $record = CompositionAdministration::create(['tenant_id' => $tenant->id, 'work_id' => $origin['work_id'], 'work_title' => $origin['work_title'],
                     'source_ownership_id' => $source['ownership_id'], 'source_revision_id' => $source['revision_id'], 'source_activation_id' => $source['activation_id'],
                     'mandant_party_id' => $source['mandant_party_id'], 'mandant_name' => $source['mandant_name'], 'mandant_version' => $source['mandant_version'],
-                    'source_percentage' => $source['percentage'], 'created_by' => $actor->id, 'version' => 1]);
+                    'source_percentage' => $source['percentage'], 'source_administration_id' => $correction?->id, 'correction_revision_id' => $correction ? $previous->id : null, 'created_by' => $actor->id, 'version' => 1]);
             } else {
                 $record->update(['version' => $record->version + 1]);
             }

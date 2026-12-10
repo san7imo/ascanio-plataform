@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Rights;
 
 use App\Http\Controllers\Controller;
+use App\Modules\IdentityAccess\Data\SensitiveProof;
 use App\Modules\IdentityAccess\Models\Tenant;
 use App\Modules\IdentityAccess\Queries\WorkspaceQueries;
+use App\Modules\Rights\Actions\CopyCompositionAdministration;
+use App\Modules\Rights\Actions\ReviewCompositionAdministration;
 use App\Modules\Rights\Actions\SaveCompositionAdministration;
 use App\Modules\Rights\Models\CompositionAdministration;
 use App\Modules\Rights\Queries\CompositionAdministrationQueries;
@@ -38,9 +41,9 @@ class CompositionAdministrationController extends Controller
     public function show(Request $request, Tenant $workspace, string $administration, CompositionAdministrationQueries $queries, WorkspaceQueries $spaces)
     {
         $record = $queries->find($request->user(), $workspace, $administration);
-        $request->validate(['page' => ['nullable', 'integer', 'min:1']]);
+        $request->validate(['page' => ['nullable', 'integer', 'min:1'], 'reviews_page' => ['nullable', 'integer', 'min:1']]);
 
-        return Inertia::render('composition-administrations/Show', ['workspace' => $spaces->projection($workspace), 'record' => $queries->detail($request->user(), $workspace, $record), 'revisions' => $queries->revisions($request->user(), $workspace, $record)]);
+        return Inertia::render('composition-administrations/Show', ['workspace' => $spaces->projection($workspace), 'record' => $queries->detail($request->user(), $workspace, $record), 'revisions' => $queries->revisions($request->user(), $workspace, $record), 'reviews' => $queries->reviews($request->user(), $workspace, $record), 'mfaReady' => (bool) ($request->user()->two_factor_secret && $request->user()->two_factor_confirmed_at)]);
     }
 
     public function edit(Request $request, Tenant $workspace, string $administration, CompositionAdministrationQueries $queries, WorkspaceQueries $spaces)
@@ -56,5 +59,31 @@ class CompositionAdministrationController extends Controller
         $record = $action->execute($request->user(), $workspace, $administration, $request->all());
 
         return to_route('composition-administrations.show', [$workspace, $record->id]);
+    }
+
+    public function review(Request $request, Tenant $workspace, string $administration, ReviewCompositionAdministration $action)
+    {
+        return $this->transition($request, $workspace, $administration, $action, false);
+    }
+
+    public function activate(Request $request, Tenant $workspace, string $administration, ReviewCompositionAdministration $action)
+    {
+        return $this->transition($request, $workspace, $administration, $action, true);
+    }
+
+    private function transition(Request $request, Tenant $workspace, string $administration, ReviewCompositionAdministration $action, bool $activate)
+    {
+        $request->validate(['password' => ['required', 'string', 'max:1000'], 'code' => ['required', 'string', 'regex:/^[0-9]{6}$/']]);
+        $action->execute($request->user(), $workspace, $administration, $request->except(['password', 'code', '_token', '_method']), new SensitiveProof($request->string('password')->toString(), $request->string('code')->toString()), $activate);
+
+        return to_route('composition-administrations.show', [$workspace, $administration]);
+    }
+
+    public function correct(Request $request, Tenant $workspace, string $administration, CopyCompositionAdministration $action)
+    {
+        $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $draft = $action->execute($request->user(), $workspace, $administration, $request->integer('version'));
+
+        return to_route('composition-administrations.edit', [$workspace, $draft->id]);
     }
 }

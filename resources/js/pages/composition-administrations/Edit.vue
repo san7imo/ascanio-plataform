@@ -122,8 +122,9 @@ const save = () => {
             <p class="text-sm text-muted-foreground">
                 Declara qué porcentaje de la participación del mandante se
                 administra. La titularidad fuente permanece intacta. Puedes
-                guardar datos incompletos; este borrador no confirma ni activa
-                un mandato.
+                guardar datos incompletos; la revisión documental y la
+                activación se realizan por separado desde el detalle del
+                expediente.
             </p>
             <form class="grid min-w-0 gap-6" @submit.prevent="save">
                 <div v-if="!record" class="grid gap-2">

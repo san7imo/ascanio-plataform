@@ -39,7 +39,7 @@ class ReleaseMigrationTest extends TestCase
 
     public function test_pristine_release_migration_rolls_back_without_dropping_c2_or_role_context(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 7])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 8])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('releases'));
         $this->assertFalse(Schema::hasColumn('resource_grants', 'release_id'));
         $this->assertTrue(Schema::hasTable('recordings'));
@@ -64,7 +64,7 @@ class ReleaseMigrationTest extends TestCase
         $g = app(AcceptResourceInvitation::class)->execute($recipient, ['id' => $i->id, 'hash' => $i->token_hash, 'until' => time() + 3600]);
         $epoch = $tenant->memberships()->where('user_id', $owner->id)->sole()->access_version;
         $snapshots = DB::table('recording_revisions')->get()->toJson();
-        $this->artisan('migrate:rollback', ['--step' => 7])->assertSuccessful();
+        $this->artisan('migrate:rollback', ['--step' => 8])->assertSuccessful();
         $before = (array) DB::table('resource_grants')->sole();
         $this->artisan('migrate')->assertSuccessful();
         $after = (array) DB::table('resource_grants')->sole();
@@ -79,7 +79,7 @@ class ReleaseMigrationTest extends TestCase
         $this->assertSame(0, DB::table('membership_roles as mr')->join('role_permissions as rp', 'rp.role_id', '=', 'mr.role_id')->where('mr.membership_id', $ordinary->id)->whereIn('rp.permission_id', $permissions)->count());
         $this->assertSame(1, DB::table('audit_events')->where('action', 'access.releases.upgraded')->count());
         try {
-            $this->artisan('migrate:rollback', ['--step' => 7])->run();
+            $this->artisan('migrate:rollback', ['--step' => 8])->run();
             $this->fail('Cannot discard provenance');
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('history must be preserved', $e->getMessage());

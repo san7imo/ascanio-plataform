@@ -19,6 +19,8 @@ class CompositionAdministrationMigrationTest extends TestCase
     {
         parent::setUp();
         $this->artisan('migrate:fresh')->assertSuccessful();
+        // Remove the pristine administration workflow before testing prior migration layers.
+        $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
         RefreshDatabaseState::$migrated = false;
     }
 
@@ -81,7 +83,7 @@ class CompositionAdministrationMigrationTest extends TestCase
     public function test_existing_draft_history_blocks_rollback_without_an_upgrade_audit(): void
     {
         [$owner, $tenant, $source, $reviewer, $doc, $mandant, $administrator, $values] = $this->administrationScenario();
-        $this->administrationSave($owner, $tenant, $values);
+        $this->insertHistoricalAdministrationDraft($owner, $tenant, $administrator, $values);
         $this->assertSame(0, DB::table('audit_events')->where('action', 'access.composition_administration.upgraded')->count());
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('history must be preserved');

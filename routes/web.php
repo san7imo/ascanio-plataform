@@ -109,6 +109,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('composition-administrations', [CompositionAdministrationController::class, 'index'])->name('composition-administrations.index');
             Route::get('composition-administrations/create', [CompositionAdministrationController::class, 'create'])->name('composition-administrations.create');
             Route::post('composition-administrations', [CompositionAdministrationController::class, 'store'])->middleware('throttle:30,1')->name('composition-administrations.store');
+            Route::post('composition-administrations/{administration}/review', [CompositionAdministrationController::class, 'review'])->whereUuid('administration')->middleware('throttle:10,1')->name('composition-administrations.review');
+            Route::post('composition-administrations/{administration}/activate', [CompositionAdministrationController::class, 'activate'])->whereUuid('administration')->middleware('throttle:10,1')->name('composition-administrations.activate');
+            Route::post('composition-administrations/{administration}/correct', [CompositionAdministrationController::class, 'correct'])->whereUuid('administration')->middleware('throttle:30,1')->name('composition-administrations.correct');
             Route::get('composition-administrations/{administration}', [CompositionAdministrationController::class, 'show'])->whereUuid('administration')->name('composition-administrations.show');
             Route::get('composition-administrations/{administration}/edit', [CompositionAdministrationController::class, 'edit'])->whereUuid('administration')->name('composition-administrations.edit');
             Route::patch('composition-administrations/{administration}', [CompositionAdministrationController::class, 'update'])->whereUuid('administration')->middleware('throttle:30,1')->name('composition-administrations.update');
