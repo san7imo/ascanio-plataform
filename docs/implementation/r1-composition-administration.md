@@ -1,32 +1,27 @@
 # R1-C — Administración de composiciones
 
-Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: perfil elegido; [R1-C.1](r1-c1-composition-administration-drafts.md)
-implementado localmente para revisión. [ADR 0006](../adr/0006-composition-administration-profile.md)
-distingue el alcance inicial de borradores de las reglas de R1-C.2 aún propuestas.
-La base de revisión main 081d2d7 integra R1-B.2 mediante PR #26, con CI PHP 8.3/8.4
-aprobado (350 pruebas / 7105 aserciones en esa entrega).
+Fecha inicial: 7 de diciembre de 2026. Actualización: 8 de diciembre de 2026,
+America/Bogota.
+Estado: perfil y controles adoptados en [ADR 0006](../adr/0006-composition-administration-profile.md).
+[R1-C.1](r1-c1-composition-administration-drafts.md) integrado mediante PR #28,
+main 155b715, CI PHP 8.3/8.4 aprobado (367 pruebas / 7608 aserciones).
+[R1-C.2](r1-c2-administration-review-activation.md) está implementado y validado localmente; pendiente CI y revisión del PR.
 
-## Decisiones
+## Decisiones registradas
 
-El titular eligió administración de composiciones como siguiente perfil Rights.
-La continuación actual desarrolla solo borradores bajo el supuesto anunciado:
-un administrador, un mandante/interés exacto y administración general. El usuario
-introduce cada porcentaje, territorio y fecha; no hay valores económicos
-completados automáticamente. Confirmación/activación y coexistencia siguen
-pendientes de decisión expresa.
+El titular confirmó expresamente un administrador y un mandante/interés por
+expediente, administración general y porcentaje explícito sobre la participación
+exacta activada, incluidos mandatos parciales. Confirmó revisión documental por
+alguien distinto de todos los preparadores/editores, permisos vigentes, MFA nuevo
+y confirmación que congela sin activar. La activación revalida fuente, alcance,
+evidencia exacta y requisitos pendientes. La firma no es obligatoria por defecto;
+una exigencia documental no puede descartarse como no aplicable.
 
-## Borradores actuales y propuesta de activación
-
-[R1-C.1](r1-c1-composition-administration-drafts.md) permite preparar datos sobre
-una participación positiva exacta de titularidad general activada. Conserva
-fuente, nombres, evidencia y revisiones inmutables. No existen rutas ni capacidades
-de confirmación/activación de mandatos.
-
-La [ADR 0006](../adr/0006-composition-administration-profile.md) mantiene propuestos
-la revisión independiente/MFA, activación separada y tratamiento de coexistencia.
-Continuar no se interpreta como aceptación expresa de esos controles. Los pasos
-siguientes requieren esa decisión, no la mera existencia de estos borradores.
+También eligió bloquear cualquier segundo mandato activado que coincida en el
+mismo interés, territorio y periodo, incluso dos mandatos del 50%. Cambiar de
+administrador no separa automáticamente las porciones administradas.
+Estas decisiones sustituyen el estado propuesto del paquete, sin modificar la
+base ni el historial de composición/master.
 
 ## Auditoría de reutilización
 
@@ -77,8 +72,8 @@ política de precisión propia y explícita; aquí no hay mapping de sociedades/
 ## Contrato técnico
 
 Fuente, borradores, precisión, evidencia y revisiones corresponden a R1-C.1.
-Los párrafos de confirmación/activación y coexistencia describen la propuesta
-pendiente de R1-C.2; no son funcionalidad entregada.
+Los controles de confirmación/activación y coexistencia están adoptados;
+R1-C.2 está implementado y validado localmente; queda pendiente la revisión/CI del PR. No se ha integrado ni habilitado operativamente.
 
 ### Fuente e invariantes
 
@@ -120,30 +115,30 @@ crean otra revisión con hash, actor real y UTC; no sobrescriben datos congelado
 Los permisos informáticos de preparación/revisión/activación son propios del perfil.
 Grants de Work u ownership no los conceden por propagación.
 
-Si se elige revisión/activación, confirmar requerirá datos completos, evidencia
+Confirmar requiere datos completos, evidencia
 exacta disponible y revisión interna documentada. Activar revalidará fuente,
 condiciones, capacidades, MFA, bytes/checksum, alcance y ausencia de conflictos.
 Los reintentos serán idempotentes con autoridad actual; auditoría, eventos y
 consumo MFA se confirmarán o revertirán en la misma transacción.
 
-El guard de coexistencia propuesto bloqueará el interés fuente durante la
+El guard de coexistencia bloquea el interés fuente durante la
 activación. Un país y un día en común bastan para bloquear otro mandato activado,
 incluso 50% + 50%; no se inferirá que son porciones complementarias. Intereses de
 mandantes distintos se evalúan por separado. Cambiar administrador o crear un
 borrador de corrección no elimina el conflicto ni retira el registro anterior.
 
-### Entregas propuestas
+### Entregas
 
 | Paso | Contenido | Condición de inicio/cierre |
 |---|---|---|
-| R1-C.0 | Auditoría, alcance inicial y propuesta de activación | Perfil elegido; supuestos de borrador documentados; controles de activación pendientes |
-| R1-C.1 local para revisión | Fuente tipada, borradores privados, porcentaje/base explícitos, equivalente exacto, evidencia, revisiones, permisos y UI | Aislamiento, FKs, precisión, historia, upgrade, runtime, concurrencia y formularios verificados; todavía no activa mandatos |
-| R1-C.2, si se elige | Observaciones, confirmación independiente, activación, fuente/alcance vigentes, MFA, correcciones y conflictos | Caso válido con dos cuentas y negativos/reintentos/carreras probados; regresión de ownership preservada |
+| R1-C.0 | Auditoría y ADR 0006 | Perfil y controles adoptados expresamente el 8 de diciembre |
+| R1-C.1 integrado, PR #28 | Fuente tipada, borradores privados, porcentaje/base explícitos, equivalente exacto, evidencia, revisiones, permisos y UI | Aislamiento, FKs, precisión, historia, upgrade, runtime, concurrencia y formularios verificados; todavía no activa mandatos |
+| R1-C.2 listo para revisión/CI del PR | Observaciones, confirmación independiente, activación, fuente/alcance vigentes, MFA, correcciones y conflictos | 387 pruebas / 7.900 aserciones, runtime restringido, carreras y navegador local aprobados; sin integrar ni habilitar |
 
-Cada continuación toma una entrega concreta. La actual se limita a R1-C.1;
-R1-C.2 no se presenta como parte ya acordada ni se habilita por guardar un borrador.
+R1-C.2 implementa exclusivamente la continuación sobre R1-C.1 integrado; el PR espera CI remoto y revisión antes de integración.
+Guardar un borrador no lo confirma ni activa y no autoriza otros perfiles de R1.
 
-## Matriz de aceptación propuesta
+## Matriz de aceptación
 
 - Mandato parcial: administrar 50% de un interés del 60% muestra 30% derivado y
   conserva intacto el 60% de ownership, sin generar fee, collection o CWR.
@@ -159,9 +154,9 @@ R1-C.2 no se presenta como parte ya acordada ni se habilita por guardar un borra
   acotados; ausencia/revocación de contexto y grants de catálogo insuficientes.
 - Historial y conjuntos sellados; no INSERT posterior, cambios de fuente o
   porcentajes paralelos editables; un borrador nuevo no retira una activación.
-- Si se elige C.2: preparadores excluidos, revisión y activación distintas, códigos
+- R1-C.2: preparadores excluidos, revisión y activación distintas, códigos
   MFA nuevos, reintentos idénticos sin duplicados y fallo de auditoría con rollback.
-- Si se elige C.2: mismo interés/país/fecha solapados bloquean, incluso porcentajes
+- R1-C.2: mismo interés/país/fecha solapados bloquean, incluso porcentajes
   parciales; intereses diferentes no se mezclan. Confirmar no activa ni termina otro mandato.
 - Upgrade conserva R1-A/R1-B, datos/grants/epochs; LOGIN restringido sin DDL o
   reescritura de historia; carreras sobre versiones y activaciones con un resultado consistente.

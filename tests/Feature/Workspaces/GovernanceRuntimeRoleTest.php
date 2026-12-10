@@ -28,6 +28,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Support\AdministrationReviewFixtures;
 use Tests\Support\MasterOwnershipReviewFixtures;
 use Tests\Support\OwnershipReviewFixtures;
 use Tests\Support\SyntheticDocumentEnvironment;
@@ -36,7 +37,7 @@ use Tests\TestCase;
 
 class GovernanceRuntimeRoleTest extends TestCase
 {
-    use MasterOwnershipReviewFixtures, OwnershipReviewFixtures, WorkspaceFixtures;
+    use AdministrationReviewFixtures, MasterOwnershipReviewFixtures, OwnershipReviewFixtures, WorkspaceFixtures;
 
     public function test_actual_restricted_login_can_operate_but_cannot_rewrite_audit_or_disable_its_guards(): void
     {
@@ -64,7 +65,7 @@ class GovernanceRuntimeRoleTest extends TestCase
             $tables = 'users,password_reset_tokens,sessions,cache,cache_locks,jobs,job_batches,failed_jobs,parties,persons,organizations,tenants,tenant_memberships,roles,role_permissions,membership_roles,team_invitations,team_invitation_roles,tenant_parties,party_identifiers,tenant_party_business_types,documents,works,work_contributors,recordings,recording_works,recording_contributors,artist_profiles,artist_profile_parties,releases,release_recordings,party_relationships,party_affiliations,composition_ownerships,master_ownerships,composition_administrations';
             $migration->unprepared("GRANT SELECT,INSERT,UPDATE,DELETE ON {$tables} TO {$role}");
             $migration->unprepared("GRANT SELECT ON permissions,audit_events,business_types,contributor_roles,ownership_territory_codes TO {$role}");
-            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,master_ownership_reviews,master_ownership_activations,composition_administration_revisions,composition_administration_countries,composition_administration_evidence,composition_administration_requirements,document_versions,resource_invitations,resource_grants TO {$role}");
+            $migration->unprepared("GRANT SELECT,INSERT ON tenant_party_revisions,work_revisions,recording_revisions,artist_profile_revisions,release_revisions,party_relationship_revisions,party_affiliation_revisions,party_relationship_evidence,party_affiliation_evidence,composition_ownership_revisions,composition_ownership_holders,composition_ownership_countries,composition_ownership_evidence,composition_ownership_requirements,composition_ownership_reviews,composition_ownership_activations,master_ownership_revisions,master_ownership_holders,master_ownership_countries,master_ownership_evidence,master_ownership_requirements,master_ownership_reviews,master_ownership_activations,composition_administration_revisions,composition_administration_countries,composition_administration_evidence,composition_administration_requirements,composition_administration_reviews,composition_administration_activations,document_versions,resource_invitations,resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (status,accepted_by_id,accepted_at,token_hash,delivery_version,delivery_status,delivery_attempts,last_attempt_at,delivered_at,failure_code,updated_at) ON resource_invitations TO {$role}");
             $migration->unprepared("GRANT UPDATE (revoked_at,updated_at) ON resource_grants TO {$role}");
             $migration->unprepared("GRANT UPDATE (scan_status,scan_generation,scan_requested_by,source_membership_id,source_access_version,failure_code,scanned_at,updated_at) ON document_versions TO {$role}");
@@ -179,7 +180,7 @@ class GovernanceRuntimeRoleTest extends TestCase
 
             app(TenantContext::class)->establish($tenant, $tenant->memberships()->where('user_id', $actor->id)->sole());
             $sourceRevision = DB::table('composition_ownership_revisions')->where('tenant_id', $tenant->id)->where('ownership_id', $ownership->id)->where('version', $ownership->fresh()->version)->value('id');
-            $adminValues = ['administrator_party_id' => $organization->id, 'percentage' => '50', 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => null, 'end_mode' => 'unspecified', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id], 'requirements' => [['document_version_id' => $version->id, 'code' => 'signature', 'description' => 'Requisito documental del mandato sintético']]];
+            $adminValues = ['administrator_party_id' => $organization->id, 'percentage' => '50', 'territory_mode' => 'countries', 'country_codes' => ['CO'], 'valid_from' => now()->setTimezone($tenant->timezone)->toDateString(), 'end_mode' => 'open', 'valid_until' => null, 'source_note' => null, 'evidence_version_ids' => [$version->id], 'requirements' => [['document_version_id' => $version->id, 'code' => 'signature', 'description' => 'Requisito documental del mandato sintético']]];
             $administration = app(SaveCompositionAdministration::class)->execute($actor, $tenant, null, [...$adminValues, 'source_revision_id' => $sourceRevision, 'mandant_party_id' => $party->id]);
             app(SaveCompositionAdministration::class)->execute($actor, $tenant, $administration->id, [...$adminValues, 'percentage' => '33.333333', 'version' => 1]);
             $this->assertSame('draft', $administration->fresh()->status);
@@ -187,9 +188,24 @@ class GovernanceRuntimeRoleTest extends TestCase
             $this->assertDatabaseCount('composition_administration_revisions', 2);
             $this->assertDatabaseCount('composition_administration_requirements', 2);
 
+            $administrationReviewer = $this->administrationReviewer($tenant);
+            $administrationRequest = $this->administrationRequest($administration);
+            $administrationRequest['conditions'][0]['decision'] = 'satisfied';
+            $this->administrationTransition($administrationReviewer, $tenant, $administration, false, $administrationRequest);
+            $this->administrationTransition($administrationReviewer, $tenant, $administration, true);
+            $this->assertSame('active', $administration->fresh()->status);
+            $this->assertDatabaseCount('composition_administration_reviews', 1);
+            $this->assertDatabaseCount('composition_administration_activations', 1);
+
             $before = DB::table('audit_events')->orderBy('id')->get()->toJson();
 
             $forbidden = [
+                'UPDATE composition_administration_reviews SET actor_id=actor_id', 'DELETE FROM composition_administration_reviews', 'TRUNCATE composition_administration_reviews',
+                'ALTER TABLE composition_administration_reviews DISABLE TRIGGER composition_administration_reviews_immutable',
+                'UPDATE composition_administration_activations SET actor_id=actor_id', 'DELETE FROM composition_administration_activations', 'TRUNCATE composition_administration_activations',
+                'ALTER TABLE composition_administration_activations DISABLE TRIGGER composition_administration_activations_immutable',
+                'DROP FUNCTION validate_composition_administration_activation()',
+
                 'UPDATE composition_administration_revisions SET id=id', 'DELETE FROM composition_administration_revisions', 'TRUNCATE composition_administration_revisions',
                 'ALTER TABLE composition_administration_revisions DISABLE TRIGGER composition_administration_revisions_immutable',
                 'UPDATE composition_administration_countries SET id=id', 'DELETE FROM composition_administration_countries', 'TRUNCATE composition_administration_countries',

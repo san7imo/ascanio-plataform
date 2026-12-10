@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-10",
+  "timezone": "America/Bogota",
+  "environment": "testing / ascanio_test / 127.0.0.1:8005",
+  "privateFontRequestsBlocked": true,
+  "pages": [
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Composición R1-A.2 sin grabación"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "h1": "Editar borrador de administración"
+    }
+  ],
+  "interactions": [
+    "preparer-cannot-review-own-version",
+    "authenticated-exact-mandate-file-reviewed",
+    "empty-sensitive-fields-reviewed-on-mobile",
+    "mfa-observations-keep-draft-editable",
+    "explicit-source-decisions-and-fresh-mfa-confirm-without-activation",
+    "separate-activation-with-new-mfa",
+    "keyboard-review-history-opened",
+    "correction-preserves-exact-ownership-interest-without-retiring-active-mandate",
+    "inertia-public-navigation-removes-rights-and-review-props"
+  ],
+  "passed": true,
+  "jsExceptions": []
+}

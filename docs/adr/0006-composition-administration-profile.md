@@ -1,12 +1,19 @@
 # ADR 0006 — Administración de composiciones: borradores y propuesta de activación
 
-Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: **R1-C.1 implementado localmente para revisión; R1-C.2 sigue propuesto**.
-El titular eligió administración de composiciones. Ante su continuación, el trabajo
-se limita a borradores privados con un administrador y un mandante, sobre un
-interés exacto activado y con porcentaje introducido expresamente. Este alcance
-se anunció como supuesto de implementación revisable, no como aprobación expresa
-de todas las reglas económicas y de activación de esta ADR.
+Fecha inicial: 7 de diciembre de 2026. Decisión adoptada: 8 de diciembre de 2026,
+America/Bogota.
+Estado: **adoptado por el titular para este perfil**. El titular confirmó:
+un administrador y un mandante por expediente; administración general sobre la
+participación exacta activada, con porcentaje explícito y mandatos parciales;
+revisión independiente, permisos vigentes y MFA nuevo; confirmación y activación
+separadas, sin firma obligatoria por defecto y con requisitos documentales
+bloqueantes; bloqueo de cualquier mandato activado solapado sobre el mismo interés,
+territorio y periodo, incluso 50% + 50%.
+
+[R1-C.1](../implementation/r1-c1-composition-administration-drafts.md) está integrado
+mediante PR #28, main 155b715, con CI PHP 8.3/8.4 aprobado (367 pruebas / 7608
+aserciones). [R1-C.2](../implementation/r1-c2-administration-review-activation.md)
+está implementado y validado localmente (387 pruebas / 7.900 aserciones y recorrido de navegador); queda pendiente CI/revisión remotos y decisión de integración. No se declara habilitación operativa.
 
 ## Contexto
 
@@ -15,15 +22,15 @@ de todas las reglas económicas y de activación de esta ADR.
 general de composición y master, con sus bases, evidencia y activación separadas.
 Main 081d2d7 integra PR #26, con CI PHP 8.3/8.4 aprobado (350 pruebas / 7105 aserciones).
 
-El titular eligió administración de composiciones. R1-C.1 concreta el supuesto inicial para preparar datos sin activar un mandato.
-Antes de R1-C.2 deben resolverse expresamente las reglas definitivas de
-revisión/activación y coexistencia; PR/MR/SR permanecen fuera del perfil general.
+R1-C.1 se preparó bajo un supuesto inicial revisable. El 8 de diciembre el titular
+adoptó expresamente el perfil, los controles internos y el bloqueo de solapamientos.
+PR/MR/SR y collection permanecen fuera de la administración general inicial.
 El [paquete R1-C](../implementation/r1-composition-administration.md) audita
 la base real y desglosa las entregas que dependerán de esa decisión.
 
-## Alcance inicial y decisiones de activación pendientes
+## Decisión adoptada
 
-| Dimensión | Alcance de borrador / propuesta pendiente para R1-C.2 |
+| Dimensión | Regla adoptada para el perfil |
 |---|---|
 | Recurso | Una Work del tenant, derivada del interés fuente |
 | Partes | Un administrador y un mandante TenantParty locales por expediente |
@@ -33,22 +40,22 @@ la base real y desglosa las entregas que dependerán de esa decisión.
 | Completitud | Borradores con datos pendientes; confirmar/activar requiere porcentaje administrado mayor que cero y hasta 100, sin exigir administrar todo el interés |
 | Alcance | Declaración progresiva en borrador; los valores declarados deben caber en la fuente. Mundial y fin abierto por elección expresa |
 | Evidencia | DocumentVersions exactas del mandato, elegidas expresamente y con acceso independiente; ownership no prueba por sí solo facultad de administrar |
-| Revisión (R1-C.2 propuesto) | Operador distinto de todos los preparadores/editores del mandato, capacidades actuales, contraseña y TOTP fresco |
-| Estado (R1-C.2 propuesto) | Observaciones mantienen borrador; confirmar congela sin activar; activar vuelve a validar fuente, evidencia, alcance y conflictos |
-| Coexistencia (R1-C.2 propuesto) | Bloquear cualquier segundo mandato activado sobre el mismo interés, país/área y periodo, aunque ambos sean parciales |
-| Corrección (R1-C.2 propuesto) | Nuevo borrador enlazado; no recortar, retirar o reasignar automáticamente el mandato vigente o su fuente |
+| Revisión | Operador distinto de todos los preparadores/editores del mandato, capacidades actuales, contraseña y TOTP fresco |
+| Estado | Observaciones mantienen borrador; confirmar congela sin activar; activar vuelve a validar fuente, evidencia, alcance y conflictos |
+| Coexistencia | Bloquear cualquier segundo mandato activado sobre el mismo interés, país/área y periodo, aunque ambos sean parciales |
+| Corrección | Nuevo borrador enlazado; no recortar, retirar o reasignar automáticamente el mandato vigente o su fuente |
 
 Ejemplo de la base del borrador: un mandante tiene 60% de la composición; administrar
 el 50% de ese interés equivale exactamente al 30% de la obra. La titularidad
 permanece en 60%. El porcentaje administrado no es un fee ni un share de cobro,
 registro o ingresos. La porción no administrada no se asigna automáticamente.
 
-La restricción propuesta de coexistencia es una limitación técnica de esta primera
+La restricción adoptada de coexistencia es una limitación técnica de esta primera
 entrega. No declara exclusividad jurídica del mandato ni supone que dos mandatos
 parciales cubran porciones complementarias. Habilitar coexistencia requiere
 reglas explícitas de partición, autoridad y límites que aún no existen.
 
-La confirmación propuesta registra una revisión documental interna; no simula una
+La confirmación registra una revisión documental interna; no simula una
 firma o una cesión. Cualquier condición obligatoria de la fuente debe mantenerse
 bloqueante hasta su cumplimiento documentado. Los requisitos concretos de firma
 y autoridad se consignan con la evidencia; no se crean proveedores o plantillas
@@ -69,14 +76,13 @@ Un mandato tampoco concede permisos de aplicación por su existencia.
 
 ## Alcance y sustituciones
 
-**Esta ADR no sustituye ADR 0001–0005.** El borrador añade un perfil propio
-sin alterar titularidad, tenancy, identidad mínima, grants, Documents local privado
-o secuencia general. La implementación de R1-C.1 sustituye únicamente el estado
-anterior «sin código» de esta propuesta. Los controles propuestos de confirmación,
-activación, coexistencia y corrección no se consideran aprobados por continuar.
+**Esta ADR no sustituye ADR 0001–0005.** La decisión del 8 de diciembre sustituye
+exclusivamente el estado propuesto de esta misma ADR y confirma sus dimensiones
+iniciales para R1-C.2. No altera titularidad, tenancy, identidad mínima, grants,
+Documents local privado o la secuencia general.
 
-[R1-C.1](../implementation/r1-c1-composition-administration-drafts.md) incorpora
-borradores, cinco tablas privadas, tres capacidades y UI; no crea confirmaciones
-o activaciones de administración. La titularidad fuente conserva su porcentaje.
-Esto no autoriza todo R1, R2/R3, contratos/firma, CWR, royalties o pagos.
+R1-C.1 conserva sus fuentes y porcentajes históricos; R1-C.2 incorpora revisión,
+confirmación y activación separadas, sin duplicar ownership. La revisión interna
+no verifica por sí sola autoridad jurídica ni sustituye la firma que una fuente
+exija. Esto no autoriza todo R1, R2/R3, contratos/firma, CWR, royalties o pagos.
 Las cargas reales y Kroma/O0/O1 siguen pendientes.

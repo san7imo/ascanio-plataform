@@ -54,7 +54,7 @@ class CompositionAdministrationTest extends TestCase
         [$owner,$tenant,$source,$reviewer,$doc,$mandant,$administrator,$v] = $this->administrationScenario();
         $before = DB::table('composition_ownership_revisions')->orderBy('id')->get()->toJson();
         $record = $this->administrationSave($owner, $tenant, $v);
-        $this->actingAs($owner)->get(route('composition-administrations.show', [$tenant, $record]))->assertOk()->assertInertia(fn (Assert $p) => $p->where('record.status', 'draft')->where('record.base', 'ownership_interest')->where('record.base_percentage', '60.000000')->where('record.percentage', '50.000000')->where('record.equivalent_work_percentage', '30.00000000000000')->where('record.source.revision_id', $v['source_revision_id'])->where('record.source.mandant_party_id', $mandant)->where('record.administrator.tenant_party_id', $administrator->id)->has('record.evidence', 0)->has('record.requirements', 0)->missing('record.source.holders')->missing('record.source.evidence_version_ids')->missing('record.created_by')->missing('record.can_activate'));
+        $this->actingAs($owner)->get(route('composition-administrations.show', [$tenant, $record]))->assertOk()->assertInertia(fn (Assert $p) => $p->where('record.status', 'draft')->where('record.base', 'ownership_interest')->where('record.base_percentage', '60.000000')->where('record.percentage', '50.000000')->where('record.equivalent_work_percentage', '30.00000000000000')->where('record.source.revision_id', $v['source_revision_id'])->where('record.source.mandant_party_id', $mandant)->where('record.administrator.tenant_party_id', $administrator->id)->has('record.evidence', 0)->has('record.requirements', 0)->missing('record.source.holders')->missing('record.source.evidence_version_ids')->missing('record.created_by')->where('record.can_activate', false));
         $this->assertSame($before, DB::table('composition_ownership_revisions')->orderBy('id')->get()->toJson());
         $this->assertSame('active', $source->fresh()->status);
         $this->assertDatabaseCount('composition_ownership_activations', 1);
@@ -73,10 +73,8 @@ class CompositionAdministrationTest extends TestCase
         foreach ([['33.333333', '33.333333', '11.11111088888889'], ['0.000001', '0.000001', '0.00000000000001'], ['100', '100', '100.00000000000000']] as [$base,$portion,$expected]) {
             $this->assertSame($expected, AdministeredInterest::equivalent(OwnershipPercentage::from($base), OwnershipPercentage::from($portion)));
         }
-        $this->assertSame(0, DB::table('permissions')->where('code', 'like', 'rights.composition_administration.%')->whereIn('code', ['rights.composition_administration.confirm', 'rights.composition_administration.activate'])->count());
-        foreach (['review', 'activate', 'correct'] as $action) {
-            $this->post('/workspaces/'.$tenant->id.'/composition-administrations/'.$record->id.'/'.$action)->assertNotFound();
-        }
+        $this->assertSame(2, DB::table('permissions')->whereIn('code', ['rights.composition_administration.confirm', 'rights.composition_administration.activate'])->count());
+
     }
 
     public function test_numeric_inputs_are_strings_with_at_most_six_places_and_cannot_forge_source_or_authority(): void

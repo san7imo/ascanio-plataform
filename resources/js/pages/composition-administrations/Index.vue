@@ -47,10 +47,10 @@ watch(
                 >
             </div>
             <p class="text-sm text-muted-foreground">
-                Borradores de mandatos sobre una participación exacta de
-                titularidad. El porcentaje administrado no cambia la propiedad
-                ni representa un fee. La confirmación y activación todavía no
-                están disponibles.
+                Mandatos sobre una participación exacta de titularidad. El
+                porcentaje administrado no cambia la propiedad ni representa un
+                fee. Confirmación interna y activación son pasos separados, con
+                revisión independiente y evidencia exacta.
             </p>
             <form
                 class="flex flex-wrap items-end gap-3"

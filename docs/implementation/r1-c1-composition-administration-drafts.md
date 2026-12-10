@@ -1,12 +1,18 @@
 # R1-C.1 — Borradores privados de administración de composiciones
 
 Fecha: 7 de diciembre de 2026, America/Bogota.
-Estado: implementación local para revisión sobre main 081d2d7 (R1-B.2 integrado).
-El titular eligió este perfil. La continuación actual se limita al supuesto
-inicial anunciado de borradores: un administrador y un mandante/interés exacto,
-porcentaje sobre ese interés y administración general. No consta aceptación
+Estado: integrado mediante PR #28, main 155b715, CI PHP 8.3/8.4 aprobado
+(367 pruebas / 7608 aserciones). La entrega inicial se revisó sobre main 081d2d7.
+El titular eligió este perfil. La entrega inicial se limitó al supuesto
+anunciado de borradores: un administrador y un mandante/interés exacto,
+porcentaje sobre ese interés y administración general. En esa entrega todavía no constaba aceptación
 expresa de los controles de activación/coexistencia propuestos en
 [ADR 0006](../adr/0006-composition-administration-profile.md).
+
+Actualización del 8 de diciembre: el titular adoptó expresamente el perfil y sus
+controles de activación/coexistencia en ADR 0006. La descripción siguiente conserva
+el alcance histórico de borradores; [R1-C.2](r1-c2-administration-review-activation.md)
+añade el workflow por separado.
 
 ## Comportamiento
 
@@ -97,10 +103,9 @@ atribuyen estos checks locales a Kroma ni a una aceptación externa.
 
 ## Siguiente paso y límites
 
-Revisar R1-C.1. Antes de R1-C.2 resolver las reglas de confirmación/activación,
-revisión independiente/MFA y coexistencia de mandatos sobre un mismo interés.
-No se infiere que dos mandatos del 50% administren porciones complementarias.
-El borrador no autoriza esa implementación ni adopta automáticamente la propuesta.
+R1-C.1 está integrado. Las decisiones de R1-C.2 se adoptaron el 8 de diciembre;
+continúa su implementación y revisión, sin inferir que dos mandatos del 50%
+administren porciones complementarias. El borrador no se activa automáticamente.
 
 PR/MR/SR, collection, fees, splits, contratos/firma, CWR, royalties y pagos no se
 implementan aquí. El perfil completo de administración y R1 general siguen
