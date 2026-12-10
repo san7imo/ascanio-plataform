@@ -77,7 +77,7 @@ justificaciones privadas. El catálogo y sus grants no exponen administración.
 
 ## Comprobaciones
 
-Regresión local completa: **387 pruebas / 7.900 aserciones aprobadas**, incluidas pruebas PostgreSQL, LOGIN restringido, rollback/upgrade y carreras concurrentes de revisión/activación. `composer run ci:check` aprobó además ESLint, Prettier, Vue TypeScript, tooling, Pint, `npm audit` (0 vulnerabilidades), frontend build y PHP 8.4. El CI de PR #28 en PHP 8.3/8.4 conservó su base de 367 pruebas / 7.608 aserciones.
+En CI, los jobs `verify (8.3)` y `verify (8.4)` del último commit aprobaron **387 pruebas / 7.900 aserciones cada uno**, Pint, ESLint, Prettier, Vue TypeScript, tooling, frontend build, `git diff --check` y `npm audit` (0 vulnerabilidades). El lockfile actualiza solo paquetes compatibles: Laravel 12.74.0 → 12.76.0, Guzzle 7.15.5 → 7.17.4, Carbon 3.14.2 → 3.15.2 y Predis 3.7.0 → 3.7.1, más dependencias requeridas. Aun así `composer audit` y el job `dependency-audit` informan 33 advisories para Laravel 12.76.0. No se añadió supresión; la auditoría PHP sigue siendo el único check rojo y requiere aclarar el rango/advisory feed antes de cerrar el PR. La base integrada PR #28 conserva 367 pruebas / 7.608 aserciones.
 
 El recorrido de navegador del 10 de diciembre de 2026 aprobó 7 vistas, 9 interacciones y cero excepciones/desbordamientos; revisó dos cuentas, MFA, documento exacto, observaciones, confirmación, activación, corrección e Inertia público. Ver [reporte y capturas](../references/r1-c2/README.md). La prueba se ejecutó en `ascanio_test` local; no acredita operación en Kroma.
 
